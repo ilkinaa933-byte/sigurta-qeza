@@ -3,852 +3,1027 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Avto Qəza Hesabat Sistemi</title>
+<title>Sənaye Sığorta — Qəza Hesabat Sistemi</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-height: 100vh; }
- 
-  .top-bar { background: #1a3a6b; color: white; padding: 14px 20px; display: flex; align-items: center; gap: 12px; }
-  .top-bar h1 { font-size: 17px; font-weight: 600; }
-  .top-bar p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
-  .report-badge { margin-left: auto; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
- 
-  .container { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
- 
-  .steps { display: flex; background: white; border-radius: 10px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-  .step { flex: 1; padding: 11px 6px; text-align: center; font-size: 11px; color: #888; border-right: 1px solid #eee; cursor: pointer; transition: background 0.15s; }
-  .step:last-child { border-right: none; }
-  .step .snum { display: block; font-size: 18px; font-weight: 700; margin-bottom: 2px; color: #ccc; }
-  .step.active { background: #eef3fb; color: #1a3a6b; }
-  .step.active .snum { color: #1a3a6b; }
-  .step.done { background: #f0faf0; color: #2d7a2d; }
-  .step.done .snum { color: #2d7a2d; }
- 
-  .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-  .sec-title { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #f0f0f0; }
- 
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .grid1 { display: grid; grid-template-columns: 1fr; gap: 12px; }
-  @media(max-width:540px) { .grid2 { grid-template-columns: 1fr; } }
- 
-  .form-group { display: flex; flex-direction: column; gap: 5px; }
-  label.fl { font-size: 13px; color: #555; font-weight: 500; }
-  input[type=text], input[type=date], input[type=time], input[type=number], input[type=email], select, textarea {
-    border: 1px solid #ddd; border-radius: 7px; padding: 9px 11px; font-size: 14px; color: #222;
-    font-family: Arial, sans-serif; width: 100%; background: #fafafa; transition: border-color 0.15s;
-  }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: #1a3a6b; background: white; }
-  textarea { resize: vertical; min-height: 85px; }
- 
-  .sev-row { display: flex; gap: 8px; }
-  .sev-btn { flex: 1; padding: 9px; border: 1.5px solid #ddd; border-radius: 7px; font-size: 13px;
-    cursor: pointer; text-align: center; background: #fafafa; color: #666; transition: all 0.15s; font-weight: 500; }
-  .sev-btn:hover { border-color: #999; }
-  .sev-low { background: #f0faf0; color: #2d7a2d; border-color: #2d7a2d; }
-  .sev-mid { background: #fff8ec; color: #b35a00; border-color: #e07800; }
-  .sev-high { background: #fff0f0; color: #c0392b; border-color: #c0392b; }
- 
-  .upload-zone { border: 2px dashed #ccc; border-radius: 10px; padding: 30px 20px; text-align: center;
-    cursor: pointer; background: #fafafa; transition: all 0.15s; margin-bottom: 14px; }
-  .upload-zone:hover { border-color: #1a3a6b; background: #eef3fb; }
-  .upload-zone p { font-size: 13px; color: #888; margin-top: 8px; }
-  .upload-zone .icon { font-size: 36px; }
-  #fileInput { display: none; }
- 
-  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
-  .pthumb { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; }
-  .pthumb img { width: 100%; height: 100%; object-fit: cover; }
-  .pthumb .pdel { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; background: rgba(0,0,0,0.65);
-    color: white; border: none; border-radius: 50%; cursor: pointer; font-size: 14px; line-height: 22px; text-align: center; }
-  .pthumb .plabel { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.55);
-    color: white; font-size: 10px; padding: 3px 5px; }
-  .photo-type-select { width: 100%; margin-top: 6px; font-size: 12px; padding: 5px 8px; }
- 
-  #map { height: 320px; width: 100%; border-radius: 8px; border: 1px solid #ddd; }
-  .loc-box { background: #eef3fb; border: 1px solid #b8ccee; border-radius: 7px; padding: 10px 12px;
-    font-size: 13px; margin-top: 10px; color: #1a3a6b; line-height: 1.5; }
-  .map-tip { font-size: 12px; color: #888; margin-bottom: 8px; }
- 
-  .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  @media(max-width:400px) { .checklist { grid-template-columns: 1fr; } }
-  .chk { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 10px;
-    border: 1px solid #eee; border-radius: 7px; cursor: pointer; background: #fafafa; transition: all 0.15s; }
-  .chk input { width: 16px; height: 16px; cursor: pointer; accent-color: #1a3a6b; }
-  .chk.on { background: #f0faf0; border-color: #2d7a2d; color: #2d7a2d; }
- 
-  .actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-  .btn { padding: 10px 20px; border-radius: 7px; font-size: 14px; cursor: pointer; font-family: Arial, sans-serif;
-    font-weight: 600; border: none; transition: all 0.15s; }
-  .btn-primary { background: #1a3a6b; color: white; }
-  .btn-primary:hover { background: #142d55; }
-  .btn-back { background: #eee; color: #444; }
-  .btn-back:hover { background: #ddd; }
-  .btn-success { background: #2d7a2d; color: white; }
-  .btn-success:hover { background: #235a23; }
-  .btn-copy { background: #1a3a6b; color: white; }
-  .btn-danger { background: #c0392b; color: white; }
-  .btn-download { background: #2d7a2d; color: white; }
- 
-  .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .summary-table tr { border-bottom: 1px solid #f0f0f0; }
-  .summary-table tr:last-child { border-bottom: none; }
-  .summary-table td { padding: 8px 4px; }
-  .summary-table td:first-child { color: #888; width: 45%; }
-  .summary-table td:last-child { font-weight: 500; color: #222; }
- 
-  .json-box { background: #1e2530; color: #a8d8a8; border-radius: 8px; padding: 14px;
-    font-family: monospace; font-size: 11.5px; line-height: 1.6; white-space: pre-wrap;
-    max-height: 300px; overflow-y: auto; margin-top: 12px; }
- 
-  .tag { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 20px; margin: 2px; font-weight: 600; }
-  .tag-blue { background: #dbeafe; color: #1e40af; }
-  .tag-green { background: #dcfce7; color: #166534; }
-  .tag-amber { background: #fef3c7; color: #92400e; }
-  .tag-red { background: #fee2e2; color: #991b1b; }
- 
-  .panel { display: none; }
-  .panel.active { display: block; }
- 
-  .progress-bar { height: 4px; background: #e0e7ef; border-radius: 2px; margin-bottom: 18px; overflow: hidden; }
-  .progress-fill { height: 100%; background: #1a3a6b; border-radius: 2px; transition: width 0.4s; }
- 
-  .info-note { background: #eef3fb; border-left: 3px solid #1a3a6b; padding: 10px 14px; border-radius: 0 7px 7px 0; font-size: 13px; color: #1a3a6b; margin-bottom: 14px; }
- 
-  .agent-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-  .agent-avatar { width: 44px; height: 44px; background: #1a3a6b; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: 700; flex-shrink: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-height: 100vh; }
+
+/* LOGIN */
+#loginScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#0f2347,#1a3a6b,#2255a4); }
+.login-box { background:white; border-radius:14px; padding:40px 36px; width:100%; max-width:380px; box-shadow:0 8px 40px rgba(0,0,0,0.3); }
+.login-logo { text-align:center; margin-bottom:24px; }
+.login-logo h2 { font-size:18px; color:#1a3a6b; margin-top:8px; font-weight:700; }
+.login-logo p { font-size:12px; color:#888; margin-top:3px; }
+.lbl { font-size:13px; color:#555; font-weight:600; display:block; margin-bottom:5px; }
+.linput { width:100%; border:1.5px solid #ddd; border-radius:8px; padding:11px 13px; font-size:14px; margin-bottom:14px; background:#fafafa; font-family:Arial; }
+.linput:focus { outline:none; border-color:#1a3a6b; background:white; }
+.login-btn { width:100%; background:#1a3a6b; color:white; border:none; border-radius:8px; padding:12px; font-size:15px; font-weight:700; cursor:pointer; }
+.login-btn:hover { background:#142d55; }
+.login-error { background:#fee2e2; color:#991b1b; border-radius:7px; padding:9px 12px; font-size:13px; margin-bottom:12px; display:none; text-align:center; }
+.demo-hint { background:#eef3fb; border-radius:8px; padding:12px; margin-top:16px; font-size:12px; color:#444; }
+.demo-hint strong { color:#1a3a6b; }
+
+/* TOP BAR */
+#appScreen { display:none; }
+.top-bar { background:#1a3a6b; color:white; padding:11px 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.top-bar h1 { font-size:15px; font-weight:700; }
+.top-bar-sub { font-size:11px; opacity:0.7; margin-top:2px; }
+.tbr { margin-left:auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.user-badge { background:rgba(255,255,255,0.15); padding:5px 11px; border-radius:20px; font-size:12px; }
+.nav-btn { background:rgba(255,255,255,0.1); border:none; color:white; padding:7px 13px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700; transition:background 0.15s; }
+.nav-btn:hover, .nav-btn.anav { background:rgba(255,255,255,0.28); }
+.logout-btn { background:rgba(200,40,40,0.3); border:none; color:white; padding:7px 13px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700; }
+.logout-btn:hover { background:rgba(200,40,40,0.55); }
+
+/* VIEWS */
+.view { display:none; }
+.view.active { display:block; }
+.container { max-width:960px; margin:0 auto; padding:20px 16px 50px; }
+
+/* CARDS */
+.card { background:white; border-radius:10px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.sec-title { font-size:11px; font-weight:700; color:#888; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #f0f0f0; }
+
+/* STAT CARDS */
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
+.stat-card { background:white; border-radius:10px; padding:16px 18px; box-shadow:0 1px 4px rgba(0,0,0,0.08); border-left:4px solid #1a3a6b; }
+.stat-card .snum { font-size:28px; font-weight:800; color:#1a3a6b; }
+.stat-card .slbl { font-size:12px; color:#888; margin-top:3px; }
+.stat-card.sc-yellow { border-left-color:#e07800; }
+.stat-card.sc-yellow .snum { color:#b35a00; }
+.stat-card.sc-green { border-left-color:#2d7a2d; }
+.stat-card.sc-green .snum { color:#2d7a2d; }
+.stat-card.sc-red { border-left-color:#c0392b; }
+.stat-card.sc-red .snum { color:#c0392b; }
+.stat-card.sc-blue2 { border-left-color:#7c3aed; }
+.stat-card.sc-blue2 .snum { color:#7c3aed; }
+
+/* STATUS BADGES */
+.sbadge { display:inline-block; font-size:11px; padding:3px 10px; border-radius:20px; font-weight:700; white-space:nowrap; }
+.s-new     { background:#dbeafe; color:#1e40af; }
+.s-assess  { background:#fef3c7; color:#92400e; }
+.s-adjust  { background:#ede9fe; color:#5b21b6; }
+.s-approve { background:#d1fae5; color:#065f46; }
+.s-pay     { background:#dcfce7; color:#14532d; }
+.s-reject  { background:#fee2e2; color:#991b1b; }
+.s-done    { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
+
+/* TABLES */
+.tbl { width:100%; border-collapse:collapse; font-size:13px; }
+.tbl th { text-align:left; padding:9px 10px; background:#f5f7fa; color:#555; font-weight:700; border-bottom:2px solid #eee; white-space:nowrap; }
+.tbl td { padding:9px 10px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
+.tbl tr:last-child td { border-bottom:none; }
+.tbl tr:hover td { background:#fafbff; }
+
+/* FORMS */
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+.grid1 { display:grid; grid-template-columns:1fr; }
+@media(max-width:560px){ .grid2,.grid3 { grid-template-columns:1fr; } }
+.form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:4px; }
+label.fl { font-size:13px; color:#555; font-weight:600; }
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=password],input[type=email],select,textarea {
+  border:1px solid #ddd; border-radius:7px; padding:9px 11px; font-size:14px; color:#222;
+  font-family:Arial,sans-serif; width:100%; background:#fafafa; transition:border-color 0.15s;
+}
+input:focus,select:focus,textarea:focus { outline:none; border-color:#1a3a6b; background:white; }
+textarea { resize:vertical; min-height:80px; }
+
+/* BUTTONS */
+.btn { padding:9px 18px; border-radius:7px; font-size:13px; cursor:pointer; font-family:Arial,sans-serif; font-weight:700; border:none; transition:all 0.15s; }
+.btn-primary { background:#1a3a6b; color:white; }
+.btn-primary:hover { background:#142d55; }
+.btn-back { background:#eee; color:#444; }
+.btn-back:hover { background:#ddd; }
+.btn-success { background:#2d7a2d; color:white; }
+.btn-success:hover { background:#235a23; }
+.btn-orange { background:#b35a00; color:white; }
+.btn-danger { background:#c0392b; color:white; }
+.btn-sm { padding:5px 11px; font-size:12px; }
+.btn-xs { padding:3px 8px; font-size:11px; border-radius:5px; cursor:pointer; border:none; font-weight:700; }
+.bxv { background:#dbeafe; color:#1e40af; }
+.bxd { background:#fee2e2; color:#991b1b; margin-left:3px; }
+.bxe { background:#fef3c7; color:#92400e; margin-left:3px; }
+
+.actions { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+
+/* STEPS */
+.steps { display:flex; background:white; border-radius:10px; overflow:hidden; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.step { flex:1; padding:10px 4px; text-align:center; font-size:11px; color:#888; border-right:1px solid #eee; cursor:pointer; }
+.step:last-child { border-right:none; }
+.step .snum { display:block; font-size:16px; font-weight:700; color:#ccc; margin-bottom:2px; }
+.step.active { background:#eef3fb; color:#1a3a6b; }
+.step.active .snum { color:#1a3a6b; }
+.step.done { background:#f0faf0; color:#2d7a2d; }
+.step.done .snum { color:#2d7a2d; }
+.prog-bar { height:4px; background:#e0e7ef; border-radius:2px; margin-bottom:16px; }
+.prog-fill { height:100%; background:#1a3a6b; border-radius:2px; transition:width 0.4s; }
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* SEVERİTY */
+.sev-row { display:flex; gap:8px; }
+.sev-btn { flex:1; padding:9px; border:1.5px solid #ddd; border-radius:7px; font-size:13px; cursor:pointer; text-align:center; background:#fafafa; color:#666; font-weight:600; }
+.sev-low { background:#f0faf0; color:#2d7a2d; border-color:#2d7a2d; }
+.sev-mid { background:#fff8ec; color:#b35a00; border-color:#e07800; }
+.sev-high { background:#fff0f0; color:#c0392b; border-color:#c0392b; }
+
+/* UPLOAD */
+.upload-zone { border:2px dashed #ccc; border-radius:10px; padding:26px 20px; text-align:center; cursor:pointer; background:#fafafa; margin-bottom:12px; }
+.upload-zone:hover { border-color:#1a3a6b; background:#eef3fb; }
+.upload-zone p { font-size:13px; color:#888; margin-top:6px; }
+.photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; margin-top:10px; }
+.pthumb { position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; border:1px solid #ddd; }
+.pthumb img { width:100%; height:100%; object-fit:cover; }
+.pthumb .pdel { position:absolute; top:4px; right:4px; width:22px; height:22px; background:rgba(0,0,0,0.6); color:white; border:none; border-radius:50%; cursor:pointer; font-size:14px; line-height:22px; text-align:center; }
+.pthumb .plbl { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.55); color:white; font-size:10px; padding:3px 5px; }
+.ptype-sel { width:100%; font-size:11px; padding:4px 6px; margin-top:4px; }
+
+/* MAP */
+#map { height:300px; border-radius:8px; border:1px solid #ddd; }
+.loc-box { background:#eef3fb; border:1px solid #b8ccee; border-radius:7px; padding:10px 12px; font-size:13px; margin-top:8px; color:#1a3a6b; line-height:1.5; }
+
+/* CHECKLIST */
+.checklist { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.chk { display:flex; align-items:center; gap:8px; font-size:13px; padding:8px 10px; border:1px solid #eee; border-radius:7px; cursor:pointer; background:#fafafa; }
+.chk input { width:16px; height:16px; accent-color:#1a3a6b; }
+.chk.on { background:#f0faf0; border-color:#2d7a2d; color:#2d7a2d; }
+
+/* MISC */
+.tag { display:inline-block; font-size:11px; padding:2px 9px; border-radius:20px; margin:2px; font-weight:600; }
+.tag-blue { background:#dbeafe; color:#1e40af; }
+.tag-amber { background:#fef3c7; color:#92400e; }
+.info-note { background:#eef3fb; border-left:3px solid #1a3a6b; padding:10px 14px; border-radius:0 7px 7px 0; font-size:13px; color:#1a3a6b; margin-bottom:14px; }
+.summary-table { width:100%; border-collapse:collapse; font-size:13px; }
+.summary-table tr { border-bottom:1px solid #f0f0f0; }
+.summary-table tr:last-child { border-bottom:none; }
+.summary-table td { padding:8px 4px; }
+.summary-table td:first-child { color:#888; width:42%; }
+.summary-table td:last-child { font-weight:600; }
+.json-box { background:#1e2530; color:#a8d8a8; border-radius:8px; padding:14px; font-family:monospace; font-size:11px; line-height:1.6; white-space:pre-wrap; max-height:260px; overflow-y:auto; margin-top:10px; }
+
+/* MODAL */
+.modal-bg { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal-box { background:white; border-radius:12px; padding:24px; max-width:720px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:0 10px 50px rgba(0,0,0,0.3); }
+.modal-box h3 { font-size:16px; color:#1a3a6b; margin-bottom:14px; }
+.modal-close { float:right; background:#eee; border:none; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:13px; font-weight:700; }
+
+.role-badge { display:inline-block; font-size:11px; padding:2px 9px; border-radius:20px; font-weight:700; }
+.role-admin { background:#fee2e2; color:#991b1b; }
+.role-manager { background:#ede9fe; color:#5b21b6; }
+.role-user { background:#dcfce7; color:#166534; }
+
+.filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+.filter-bar select, .filter-bar input { padding:7px 10px; border:1px solid #ddd; border-radius:7px; font-size:13px; background:#fafafa; }
+.filter-bar label { font-size:13px; color:#555; font-weight:600; }
 </style>
 </head>
 <body>
- 
-<div class="top-bar">
-  <div>
-    <h1>🚗 Avto Qəza Hesabat Sistemi</h1>
-    <p>Sığorta əməkdaşı üçün hadisə qeydiyyatı portalı</p>
-  </div>
-  <div class="report-badge" id="reportBadge">Yeni hesabat</div>
-</div>
- 
-<div class="container">
-  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
- 
-  <div class="steps">
-    <div class="step active" id="step0" onclick="tryGoStep(0)"><span class="snum">1</span>Məlumat</div>
-    <div class="step" id="step1" onclick="tryGoStep(1)"><span class="snum">2</span>Foto</div>
-    <div class="step" id="step2" onclick="tryGoStep(2)"><span class="snum">3</span>Xəritə</div>
-    <div class="step" id="step3" onclick="tryGoStep(3)"><span class="snum">4</span>Zərər</div>
-    <div class="step" id="step4" onclick="tryGoStep(4)"><span class="snum">5</span>Export</div>
-  </div>
- 
-  <!-- PANEL 1: Əsas məlumat -->
-  <div class="panel active" id="panel-0">
- 
-    <div class="card">
-      <div class="sec-title">Əməkdaş məlumatları</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Əməkdaşın adı soyadı</label>
-          <input type="text" id="agentName" placeholder="Ad Soyad">
-        </div>
-        <div class="form-group">
-          <label class="fl">Əməkdaş kodu</label>
-          <input type="text" id="agentCode" placeholder="EMP-0001">
-        </div>
-        <div class="form-group">
-          <label class="fl">Şirkət adı</label>
-          <input type="text" id="companyName" placeholder="Sığorta şirkəti adı">
-        </div>
-        <div class="form-group">
-          <label class="fl">Əməkdaş telefonu</label>
-          <input type="text" id="agentPhone" placeholder="+994 50 XXX XX XX">
-        </div>
-      </div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div style="font-size:40px">🏢</div>
+      <h2>Sənaye Sığorta</h2>
+      <p>Qəza Hesabat Sistemi</p>
     </div>
- 
-    <div class="card">
-      <div class="sec-title">Hadisə məlumatları</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Hadisə tarixi</label>
-          <input type="date" id="accidentDate">
-        </div>
-        <div class="form-group">
-          <label class="fl">Hadisə saatı</label>
-          <input type="time" id="accidentTime">
-        </div>
-        <div class="form-group">
-          <label class="fl">Polis protokolu №</label>
-          <input type="text" id="policeReport" placeholder="PP-2025-XXXXX">
-        </div>
-        <div class="form-group">
-          <label class="fl">Sığorta polisi №</label>
-          <input type="text" id="policyNumber" placeholder="SIG-XXXXXX">
-        </div>
-      </div>
-      <div class="grid1" style="margin-top:12px;">
-        <div class="form-group">
-          <label class="fl">Hadisənin növü</label>
-          <select id="accidentType">
-            <option value="">Seçin...</option>
-            <option>Arxadan toqquşma</option>
-            <option>Yan toqquşma</option>
-            <option>Qarşıdan toqquşma</option>
-            <option>Yayınma — maneəyə dəymə</option>
-            <option>Aşma</option>
-            <option>Yol-nəqliyyat hadisəsi (piyada)</option>
-            <option>Yanğın</option>
-            <option>Digər</option>
-          </select>
-        </div>
-      </div>
-      <div style="margin-top:14px;">
-        <label class="fl" style="margin-bottom:7px;display:block;">Hadisənin şiddəti</label>
-        <div class="sev-row" id="sevRow">
-          <div class="sev-btn" onclick="setSev('Yüngül',this)">🟢 Yüngül</div>
-          <div class="sev-btn" onclick="setSev('Orta',this)">🟡 Orta</div>
-          <div class="sev-btn" onclick="setSev('Ağır',this)">🔴 Ağır</div>
-        </div>
-      </div>
-      <div class="grid1" style="margin-top:12px;">
-        <div class="form-group">
-          <label class="fl">Hadisənin qısa təsviri</label>
-          <textarea id="description" placeholder="Hadisənin necə baş verdiyini qısaca izah edin..."></textarea>
-        </div>
-      </div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">Nəqliyyat vasitəsi (zərər çəkən)</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Dövlət nişanı</label>
-          <input type="text" id="plate" placeholder="10 AA 123">
-        </div>
-        <div class="form-group">
-          <label class="fl">Marka / Model</label>
-          <input type="text" id="carModel" placeholder="Toyota Corolla">
-        </div>
-        <div class="form-group">
-          <label class="fl">Buraxılış ili</label>
-          <input type="number" id="carYear" placeholder="2020" min="1980" max="2025">
-        </div>
-        <div class="form-group">
-          <label class="fl">Rəng</label>
-          <input type="text" id="carColor" placeholder="Ağ">
-        </div>
-        <div class="form-group">
-          <label class="fl">VIN nömrəsi</label>
-          <input type="text" id="vinNum" placeholder="WVWZZZ1KZAM123456">
-        </div>
-        <div class="form-group">
-          <label class="fl">Mühərrik həcmi (sm³)</label>
-          <input type="number" id="engineVol" placeholder="1600">
-        </div>
-      </div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">Sürücü məlumatları</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Ad Soyad</label>
-          <input type="text" id="driverName" placeholder="Əli Əliyev">
-        </div>
-        <div class="form-group">
-          <label class="fl">Telefon</label>
-          <input type="text" id="driverPhone" placeholder="+994 50 XXX XX XX">
-        </div>
-        <div class="form-group">
-          <label class="fl">Sürücülük vəsiqəsi №</label>
-          <input type="text" id="licenseNum" placeholder="AZ-XXXXXXXX">
-        </div>
-        <div class="form-group">
-          <label class="fl">Kateqoriya</label>
-          <select id="licenseCat">
-            <option>B</option><option>C</option><option>D</option><option>BE</option><option>CE</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="fl">FİN kod</label>
-          <input type="text" id="driverFin" placeholder="XXXXXXX">
-        </div>
-        <div class="form-group">
-          <label class="fl">Doğum tarixi</label>
-          <input type="date" id="driverDob">
-        </div>
-      </div>
-    </div>
- 
-    <div class="actions">
-      <button class="btn btn-primary" onclick="goStep(1)">Növbəti: Foto yükləmə →</button>
-    </div>
-  </div>
- 
-  <!-- PANEL 2: Fotolar -->
-  <div class="panel" id="panel-1">
-    <div class="card">
-      <div class="sec-title">Hadisə fotoları</div>
-      <div class="info-note">📸 Mümkün qədər çox foto çəkin: ön, arxa, yan, nişan lövhəsi, ümumi baxış, vəsiqə</div>
-      <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
-        <div class="icon">📁</div>
-        <p><strong>Şəkilləri seçmək üçün klikləyin</strong></p>
-        <p>JPG, PNG, HEIC — bir neçə şəkil eyni anda seçilə bilər</p>
-      </div>
-      <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(event)">
-      <div style="margin-bottom:10px;">
-        <span class="tag tag-blue">Tövsiyə olunan:</span>
-        <span class="tag tag-amber">Ön zərər</span>
-        <span class="tag tag-amber">Arxa zərər</span>
-        <span class="tag tag-amber">Yan görünüş</span>
-        <span class="tag tag-amber">Nişan lövhəsi</span>
-        <span class="tag tag-amber">Sürücülük vəsiqəsi</span>
-        <span class="tag tag-amber">Ümumi mənzərə</span>
-      </div>
-      <div class="photo-grid" id="photoGrid"></div>
-      <div id="photoCount" style="font-size:13px;color:#888;margin-top:10px;"></div>
-    </div>
- 
-    <div class="actions">
-      <button class="btn btn-back" onclick="goStep(0)">← Geri</button>
-      <button class="btn btn-primary" onclick="goStep(2)">Növbəti: Xəritə →</button>
-    </div>
-  </div>
- 
-  <!-- PANEL 3: Xəritə -->
-  <div class="panel" id="panel-2">
-    <div class="card">
-      <div class="sec-title">Hadisənin yeri — xəritədən seçin</div>
-      <div class="info-note">👆 Xəritədə hadisə yerinə klikləyin. Markeri sürükləyərək dəqiqləşdirə bilərsiniz.</div>
-      <div id="map"></div>
-      <div class="loc-box" id="locBox">📍 Xəritəyə klikləyin — ünvan avtomatik tapılacaq</div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">Yer məlumatları (əlavə)</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Ünvan (əl ilə)</label>
-          <input type="text" id="manualAddr" placeholder="Küçə, bina, rayon...">
-        </div>
-        <div class="form-group">
-          <label class="fl">Yaxın əlamət</label>
-          <input type="text" id="landmark" placeholder="28 May metro, Xan İnşaat...">
-        </div>
-        <div class="form-group">
-          <label class="fl">Yol növü</label>
-          <select id="roadType">
-            <option value="">Seçin...</option>
-            <option>Magistral yol</option>
-            <option>Şəhər daxili yol</option>
-            <option>Kənd yolu</option>
-            <option>Dayanacaq / həyət</option>
-            <option>Körpü / tunel</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="fl">İşıqlandırma</label>
-          <select id="lighting">
-            <option value="">Seçin...</option>
-            <option>Gündüz — günəşli</option>
-            <option>Gündüz — buludlu</option>
-            <option>Alacaqaranlıq</option>
-            <option>Gecə — işıqlı yol</option>
-            <option>Gecə — qaranlıq yol</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="fl">Hava şəraiti</label>
-          <select id="weather">
-            <option value="">Seçin...</option>
-            <option>Aydın</option>
-            <option>Buludlu</option>
-            <option>Yağışlı</option>
-            <option>Qarla</option>
-            <option>Duman</option>
-            <option>Güclü külək</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="fl">Yol örtüyü</label>
-          <select id="roadSurface">
-            <option value="">Seçin...</option>
-            <option>Quru asfalt</option>
-            <option>Islaq asfalt</option>
-            <option>Buzlu</option>
-            <option>Qarlı</option>
-            <option>Torpaq yol</option>
-          </select>
-        </div>
-      </div>
-    </div>
- 
-    <div class="actions">
-      <button class="btn btn-back" onclick="goStep(1)">← Geri</button>
-      <button class="btn btn-primary" onclick="goStep(3)">Növbəti: Zərər →</button>
-    </div>
-  </div>
- 
-  <!-- PANEL 4: Zərər -->
-  <div class="panel" id="panel-3">
-    <div class="card">
-      <div class="sec-title">Zərərin qiymətləndirilməsi</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Təxmini zərər (AZN)</label>
-          <input type="number" id="damageAmt" placeholder="0">
-        </div>
-        <div class="form-group">
-          <label class="fl">Xəsarət statusu</label>
-          <select id="injuryStatus">
-            <option value="Yox">Xəsarət yoxdur</option>
-            <option value="Yüngül xəsarət">Yüngül xəsarət</option>
-            <option value="Ağır xəsarət">Ağır xəsarət</option>
-            <option value="Ölüm hadisəsi">Ölüm hadisəsi</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="fl">Avtomobil hərəkət edə bilir?</label>
-          <select id="drivable">
-            <option value="Bəli">Bəli</option>
-            <option value="Xeyr — evakuator lazımdır">Xeyr — evakuator lazımdır</option>
-            <option value="Qismən">Qismən</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="fl">Airbag açılıb?</label>
-          <select id="airbag">
-            <option value="Xeyr">Xeyr</option>
-            <option value="Bəli — ön">Bəli — ön</option>
-            <option value="Bəli — yan">Bəli — yan</option>
-            <option value="Bəli — hamısı">Bəli — hamısı</option>
-          </select>
-        </div>
-      </div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">Zədəli hissələr (işarələyin)</div>
-      <div class="checklist" id="partsCheck">
-        <label class="chk"><input type="checkbox" value="Ön bamper"> Ön bamper</label>
-        <label class="chk"><input type="checkbox" value="Arxa bamper"> Arxa bamper</label>
-        <label class="chk"><input type="checkbox" value="Ön sol qanad"> Ön sol qanad</label>
-        <label class="chk"><input type="checkbox" value="Ön sağ qanad"> Ön sağ qanad</label>
-        <label class="chk"><input type="checkbox" value="Kapot"> Kapot</label>
-        <label class="chk"><input type="checkbox" value="Bagaj qapağı"> Bagaj qapağı</label>
-        <label class="chk"><input type="checkbox" value="Sol ön qapı"> Sol ön qapı</label>
-        <label class="chk"><input type="checkbox" value="Sağ ön qapı"> Sağ ön qapı</label>
-        <label class="chk"><input type="checkbox" value="Sol arxa qapı"> Sol arxa qapı</label>
-        <label class="chk"><input type="checkbox" value="Sağ arxa qapı"> Sağ arxa qapı</label>
-        <label class="chk"><input type="checkbox" value="Ön şüşə"> Ön şüşə</label>
-        <label class="chk"><input type="checkbox" value="Arxa şüşə"> Arxa şüşə</label>
-        <label class="chk"><input type="checkbox" value="Sol güzgü"> Sol güzgü</label>
-        <label class="chk"><input type="checkbox" value="Sağ güzgü"> Sağ güzgü</label>
-        <label class="chk"><input type="checkbox" value="Çarx / təkər"> Çarx / təkər</label>
-        <label class="chk"><input type="checkbox" value="Mühərrik bölməsi"> Mühərrik bölməsi</label>
-      </div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">İkinci nəqliyyat vasitəsi (varsa)</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Nişan lövhəsi</label>
-          <input type="text" id="plate2" placeholder="10 BB 456">
-        </div>
-        <div class="form-group">
-          <label class="fl">Marka / Model</label>
-          <input type="text" id="car2" placeholder="Kia Sportage">
-        </div>
-        <div class="form-group">
-          <label class="fl">Sürücü adı</label>
-          <input type="text" id="driver2" placeholder="Vüsal Məmmədov">
-        </div>
-        <div class="form-group">
-          <label class="fl">Sürücü telefonu</label>
-          <input type="text" id="phone2" placeholder="+994 55 XXX XX XX">
-        </div>
-      </div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">Şahid məlumatları</div>
-      <div class="grid2">
-        <div class="form-group">
-          <label class="fl">Şahidin adı</label>
-          <input type="text" id="witnessName" placeholder="Ad Soyad">
-        </div>
-        <div class="form-group">
-          <label class="fl">Şahidin telefonu</label>
-          <input type="text" id="witnessPhone" placeholder="+994 XX XXX XX XX">
-        </div>
-        <div class="form-group">
-          <label class="fl">FİN kod</label>
-          <input type="text" id="witnessFin" placeholder="XXXXXXX">
-        </div>
-        <div class="form-group">
-          <label class="fl">Şahid növü</label>
-          <select id="witnessType">
-            <option>Görmüş şahid</option>
-            <option>Digər sürücü</option>
-            <option>Piyada</option>
-            <option>Polis əməkdaşı</option>
-          </select>
-        </div>
-      </div>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">Əlavə qeydlər</div>
-      <div class="form-group">
-        <label class="fl">Əməkdaşın qeydləri</label>
-        <textarea id="agentNotes" placeholder="Sahəyə gəldikdə müşahidə etdiklərinizi yazın..."></textarea>
-      </div>
-    </div>
- 
-    <div class="actions">
-      <button class="btn btn-back" onclick="goStep(2)">← Geri</button>
-      <button class="btn btn-success" onclick="generateReport()">✅ Hesabatı Tamamla</button>
-    </div>
-  </div>
- 
-  <!-- PANEL 5: Export -->
-  <div class="panel" id="panel-4">
-    <div class="card">
-      <div class="sec-title">Hesabat xülasəsi</div>
-      <table class="summary-table" id="summaryTable"></table>
-    </div>
- 
-    <div class="card">
-      <div class="sec-title">JSON export — digər sistemlərlə inteqrasiya</div>
-      <p style="font-size:13px;color:#666;margin-bottom:8px;">Bu məlumatı istənilən CRM, ERP, sığorta platformasına göndərə bilərsiniz. Webhook və ya REST API ilə birləşir.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-copy" onclick="copyJSON()">📋 JSON Kopyala</button>
-        <button class="btn btn-download" onclick="downloadJSON()">⬇️ JSON Yüklə</button>
-        <button class="btn btn-download" style="background:#b35a00;" onclick="downloadCSV()">📊 CSV Yüklə</button>
-        <button class="btn btn-back" onclick="printReport()">🖨️ Çap et</button>
-      </div>
-      <div class="json-box" id="jsonBox"></div>
-    </div>
- 
-    <div class="actions">
-      <button class="btn btn-back" onclick="goStep(3)">← Geri dön</button>
-      <button class="btn btn-danger" onclick="newReport()">🔄 Yeni hesabat</button>
+    <div class="login-error" id="loginError">İstifadəçi adı və ya şifrə yanlışdır!</div>
+    <label class="lbl">İstifadəçi adı</label>
+    <input class="linput" type="text" id="loginUser" placeholder="istifadəçi adı" autocomplete="username">
+    <label class="lbl">Şifrə</label>
+    <input class="linput" type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Daxil ol</button>
+    <div class="demo-hint">
+      <strong>Demo girişlər:</strong><br>
+      👑 admin / admin123 (Admin)<br>
+      📊 rehber / rehber123 (Rəhbər)<br>
+      👤 isci1 / isci123 (İşçi)
     </div>
   </div>
 </div>
- 
+
+<!-- APP -->
+<div id="appScreen">
+  <div class="top-bar">
+    <div>
+      <h1>🚗 Sənaye Sığorta — Qəza Hesabat Sistemi</h1>
+      <div class="top-bar-sub" id="topSub">—</div>
+    </div>
+    <div class="tbr">
+      <button class="nav-btn anav" id="btnNavReport" onclick="showView('report')">📝 Hesabat</button>
+      <button class="nav-btn" id="btnNavManager" style="display:none" onclick="showView('manager')">📊 Rəhbər Paneli</button>
+      <button class="nav-btn" id="btnNavAdmin" style="display:none" onclick="showView('admin')">⚙️ Admin</button>
+      <span class="user-badge" id="userBadge"></span>
+      <button class="logout-btn" onclick="doLogout()">Çıxış</button>
+    </div>
+  </div>
+
+  <!-- ========== MANAGER VIEW ========== -->
+  <div class="view" id="managerView">
+    <div class="container">
+      <h2 style="font-size:18px;font-weight:700;color:#1a3a6b;margin-bottom:16px;">📊 Rəhbər Paneli</h2>
+
+      <div class="stat-grid" id="managerStats"></div>
+
+      <div class="card">
+        <div class="sec-title">Bütün hesabatlar — filtr və status</div>
+        <div class="filter-bar">
+          <label>Status:</label>
+          <select id="filterStatus" onchange="renderManagerReports()">
+            <option value="">Hamısı</option>
+            <option value="Yeni">Yeni</option>
+            <option value="Qiymətləndirmə">Qiymətləndirmə</option>
+            <option value="Tənzimləmə">Tənzimləmə</option>
+            <option value="Təsdiq prosesi">Təsdiq prosesi</option>
+            <option value="Ödənişə göndərildi">Ödənişə göndərildi</option>
+            <option value="Tamamlandı">Tamamlandı</option>
+            <option value="Rədd edildi">Rədd edildi</option>
+          </select>
+          <label>Şiddət:</label>
+          <select id="filterSev" onchange="renderManagerReports()">
+            <option value="">Hamısı</option>
+            <option value="Yüngül">Yüngül</option>
+            <option value="Orta">Orta</option>
+            <option value="Ağır">Ağır</option>
+          </select>
+          <label>Axtarış:</label>
+          <input type="text" id="filterSearch" placeholder="ad, nişan, hesabat №..." oninput="renderManagerReports()" style="width:180px;">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr>
+              <th>Hesabat №</th><th>Əməkdaş</th><th>Tarix</th>
+              <th>Nişan lövhəsi</th><th>Şiddət</th><th>Zərər (AZN)</th>
+              <th>Status</th><th>Əməliyyat</th>
+            </tr></thead>
+            <tbody id="managerReportsTbody"></tbody>
+          </table>
+        </div>
+        <div id="managerNoReports" style="text-align:center;color:#aaa;padding:24px;font-size:13px;display:none;">Hesabat tapılmadı</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ADMIN VIEW ========== -->
+  <div class="view" id="adminView">
+    <div class="container">
+      <h2 style="font-size:18px;font-weight:700;color:#1a3a6b;margin-bottom:16px;">⚙️ Admin İdarəetmə Paneli</h2>
+
+      <div class="stat-grid" id="adminStats"></div>
+
+      <!-- İşçi əlavə et -->
+      <div class="card">
+        <div class="sec-title">Yeni istifadəçi əlavə et</div>
+        <div class="grid3" style="margin-bottom:10px;">
+          <div class="form-group"><label class="fl">Ad Soyad</label><input type="text" id="nuFull" placeholder="Əli Əliyev"></div>
+          <div class="form-group"><label class="fl">İstifadəçi adı</label><input type="text" id="nuUser" placeholder="eli.aliyev"></div>
+          <div class="form-group"><label class="fl">Şifrə</label><input type="password" id="nuPass" placeholder="şifrə"></div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px;">
+          <div class="form-group"><label class="fl">E-poçt</label><input type="email" id="nuEmail" placeholder="eli@sirket.az"></div>
+          <div class="form-group"><label class="fl">Rol</label>
+            <select id="nuRole">
+              <option value="user">İşçi (əməkdaş)</option>
+              <option value="manager">Rəhbər</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="addUser()">+ İstifadəçi əlavə et</button>
+        <div id="addUserMsg" style="font-size:13px;margin-top:8px;"></div>
+      </div>
+
+      <!-- İstifadəçi siyahısı -->
+      <div class="card">
+        <div class="sec-title">İstifadəçi siyahısı</div>
+        <div style="overflow-x:auto;">
+          <table class="tbl" id="userTbl">
+            <thead><tr><th>Ad Soyad</th><th>İstifadəçi adı</th><th>E-poçt</th><th>Rol</th><th>Əməliyyat</th></tr></thead>
+            <tbody id="userTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bütün hesabatlar admin -->
+      <div class="card">
+        <div class="sec-title">Bütün hesabatlar (admin)</div>
+        <div style="overflow-x:auto;">
+          <table class="tbl">
+            <thead><tr><th>№</th><th>Əməkdaş</th><th>Tarix</th><th>Nişan</th><th>Şiddət</th><th>Status</th><th>Əməliyyat</th></tr></thead>
+            <tbody id="adminReportsTbody"></tbody>
+          </table>
+        </div>
+        <div id="adminNoReports" style="text-align:center;color:#aaa;padding:20px;font-size:13px;display:none;">Hesabat yoxdur</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== REPORT VIEW ========== -->
+  <div class="view active" id="reportView">
+    <div class="container">
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:20%"></div></div>
+      <div class="steps">
+        <div class="step active" onclick="tryGoStep(0)"><span class="snum">1</span>Məlumat</div>
+        <div class="step" onclick="tryGoStep(1)"><span class="snum">2</span>Foto</div>
+        <div class="step" onclick="tryGoStep(2)"><span class="snum">3</span>Xəritə</div>
+        <div class="step" onclick="tryGoStep(3)"><span class="snum">4</span>Zərər</div>
+        <div class="step" onclick="tryGoStep(4)"><span class="snum">5</span>Tamamla</div>
+      </div>
+
+      <!-- PANEL 1 -->
+      <div class="panel active" id="panel-0">
+        <div class="card">
+          <div class="sec-title">Hadisə məlumatları</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Hadisə tarixi</label><input type="date" id="accDate"></div>
+            <div class="form-group"><label class="fl">Hadisə saatı</label><input type="time" id="accTime"></div>
+            <div class="form-group"><label class="fl">Polis protokolu №</label><input type="text" id="policeRep" placeholder="PP-2025-XXXXX"></div>
+            <div class="form-group"><label class="fl">Sığorta polisi №</label><input type="text" id="policyNum" placeholder="SIG-XXXXXX"></div>
+            <div class="form-group"><label class="fl">Hadisə növü</label>
+              <select id="accType">
+                <option value="">Seçin...</option>
+                <option>Arxadan toqquşma</option><option>Yan toqquşma</option>
+                <option>Qarşıdan toqquşma</option><option>Yayınma — maneəyə dəymə</option>
+                <option>Aşma</option><option>Yol-nəqliyyat hadisəsi (piyada)</option>
+                <option>Yanğın</option><option>Digər</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <label class="fl" style="margin-bottom:7px;display:block;">Şiddət dərəcəsi</label>
+            <div class="sev-row">
+              <div class="sev-btn" onclick="setSev('Yüngül',this)">🟢 Yüngül</div>
+              <div class="sev-btn" onclick="setSev('Orta',this)">🟡 Orta</div>
+              <div class="sev-btn" onclick="setSev('Ağır',this)">🔴 Ağır</div>
+            </div>
+          </div>
+          <div style="margin-top:12px;" class="grid1">
+            <div class="form-group"><label class="fl">Qısa təsvir</label><textarea id="descr" placeholder="Hadisənin necə baş verdiyini izah edin..."></textarea></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Nəqliyyat vasitəsi</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Dövlət nişanı</label><input type="text" id="plate" placeholder="10 AA 123"></div>
+            <div class="form-group"><label class="fl">Marka / Model</label><input type="text" id="carModel" placeholder="Toyota Corolla"></div>
+            <div class="form-group"><label class="fl">İl</label><input type="number" id="carYear" placeholder="2020"></div>
+            <div class="form-group"><label class="fl">Rəng</label><input type="text" id="carColor" placeholder="Ağ"></div>
+            <div class="form-group"><label class="fl">VIN nömrəsi</label><input type="text" id="vinNum" placeholder="WVWZZZ1KZ..."></div>
+            <div class="form-group"><label class="fl">Mühərrik (sm³)</label><input type="number" id="engVol" placeholder="1600"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Sürücü məlumatları</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Ad Soyad</label><input type="text" id="drvName" placeholder="Əli Əliyev"></div>
+            <div class="form-group"><label class="fl">Telefon</label><input type="text" id="drvPhone" placeholder="+994 50 XXX XX XX"></div>
+            <div class="form-group"><label class="fl">Vəsiqə №</label><input type="text" id="licNum" placeholder="AZ-XXXXXXXX"></div>
+            <div class="form-group"><label class="fl">Kateqoriya</label>
+              <select id="licCat"><option>B</option><option>C</option><option>D</option><option>BE</option></select>
+            </div>
+            <div class="form-group"><label class="fl">FİN kod</label><input type="text" id="drvFin" placeholder="XXXXXXX"></div>
+            <div class="form-group"><label class="fl">Doğum tarixi</label><input type="date" id="drvDob"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="goStep(1)">Növbəti: Foto →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 2 -->
+      <div class="panel" id="panel-1">
+        <div class="card">
+          <div class="sec-title">Hadisə fotoları</div>
+          <div class="info-note">📸 Ön, arxa, yan zərər, nişan lövhəsi, ümumi baxış fotolarını əlavə edin</div>
+          <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size:36px">📁</div>
+            <p><strong>Şəkilləri seçmək üçün klikləyin</strong></p>
+            <p>JPG, PNG — bir neçə şəkil eyni anda seçilə bilər</p>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(event)" style="display:none">
+          <div>
+            <span class="tag tag-blue">Tövsiyə:</span>
+            <span class="tag tag-amber">Ön zərər</span><span class="tag tag-amber">Arxa zərər</span>
+            <span class="tag tag-amber">Yan görünüş</span><span class="tag tag-amber">Nişan lövhəsi</span>
+            <span class="tag tag-amber">Vəsiqə</span><span class="tag tag-amber">Ümumi mənzərə</span>
+          </div>
+          <div class="photo-grid" id="photoGrid"></div>
+          <div id="photoCount" style="font-size:13px;color:#888;margin-top:10px;"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-back" onclick="goStep(0)">← Geri</button>
+          <button class="btn btn-primary" onclick="goStep(2)">Növbəti: Xəritə →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 3 -->
+      <div class="panel" id="panel-2">
+        <div class="card">
+          <div class="sec-title">Hadisənin yeri</div>
+          <p style="font-size:12px;color:#888;margin-bottom:8px;">👆 Xəritədə hadisə yerinə klikləyin. Markeri sürükləyərək dəqiqləşdirin.</p>
+          <div id="map"></div>
+          <div class="loc-box" id="locBox">📍 Xəritəyə klikləyin — ünvan avtomatik tapılacaq</div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Yer məlumatları</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Ünvan (əl ilə)</label><input type="text" id="manAddr" placeholder="Küçə, rayon..."></div>
+            <div class="form-group"><label class="fl">Yaxın əlamət</label><input type="text" id="landmark" placeholder="28 May metro..."></div>
+            <div class="form-group"><label class="fl">Yol növü</label>
+              <select id="roadType"><option value="">Seçin...</option><option>Magistral yol</option><option>Şəhər daxili yol</option><option>Kənd yolu</option><option>Dayanacaq / həyət</option></select>
+            </div>
+            <div class="form-group"><label class="fl">Hava şəraiti</label>
+              <select id="weather"><option value="">Seçin...</option><option>Aydın</option><option>Buludlu</option><option>Yağışlı</option><option>Qarla</option><option>Duman</option></select>
+            </div>
+            <div class="form-group"><label class="fl">İşıqlandırma</label>
+              <select id="lighting"><option value="">Seçin...</option><option>Gündüz — günəşli</option><option>Gündüz — buludlu</option><option>Gecə — işıqlı</option><option>Gecə — qaranlıq</option></select>
+            </div>
+            <div class="form-group"><label class="fl">Yol örtüyü</label>
+              <select id="roadSurf"><option value="">Seçin...</option><option>Quru asfalt</option><option>Islaq asfalt</option><option>Buzlu</option><option>Qarlı</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-back" onclick="goStep(1)">← Geri</button>
+          <button class="btn btn-primary" onclick="goStep(3)">Növbəti: Zərər →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 4 -->
+      <div class="panel" id="panel-3">
+        <div class="card">
+          <div class="sec-title">Zərərin qiymətləndirilməsi</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Təxmini zərər (AZN)</label><input type="number" id="damageAmt" placeholder="0"></div>
+            <div class="form-group"><label class="fl">Xəsarət statusu</label>
+              <select id="injStatus"><option value="Yox">Xəsarət yoxdur</option><option>Yüngül xəsarət</option><option>Ağır xəsarət</option><option>Ölüm hadisəsi</option></select>
+            </div>
+            <div class="form-group"><label class="fl">Hərəkət edə bilir?</label>
+              <select id="drivable"><option>Bəli</option><option>Xeyr — evakuator lazımdır</option><option>Qismən</option></select>
+            </div>
+            <div class="form-group"><label class="fl">Airbag açılıb?</label>
+              <select id="airbag"><option value="Xeyr">Xeyr</option><option>Bəli — ön</option><option>Bəli — yan</option><option>Bəli — hamısı</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Zədəli hissələr</div>
+          <div class="checklist" id="partsCheck">
+            <label class="chk"><input type="checkbox" value="Ön bamper"> Ön bamper</label>
+            <label class="chk"><input type="checkbox" value="Arxa bamper"> Arxa bamper</label>
+            <label class="chk"><input type="checkbox" value="Ön sol qanad"> Ön sol qanad</label>
+            <label class="chk"><input type="checkbox" value="Ön sağ qanad"> Ön sağ qanad</label>
+            <label class="chk"><input type="checkbox" value="Kapot"> Kapot</label>
+            <label class="chk"><input type="checkbox" value="Bagaj qapağı"> Bagaj qapağı</label>
+            <label class="chk"><input type="checkbox" value="Sol ön qapı"> Sol ön qapı</label>
+            <label class="chk"><input type="checkbox" value="Sağ ön qapı"> Sağ ön qapı</label>
+            <label class="chk"><input type="checkbox" value="Sol arxa qapı"> Sol arxa qapı</label>
+            <label class="chk"><input type="checkbox" value="Sağ arxa qapı"> Sağ arxa qapı</label>
+            <label class="chk"><input type="checkbox" value="Ön şüşə"> Ön şüşə</label>
+            <label class="chk"><input type="checkbox" value="Arxa şüşə"> Arxa şüşə</label>
+            <label class="chk"><input type="checkbox" value="Sol güzgü"> Sol güzgü</label>
+            <label class="chk"><input type="checkbox" value="Sağ güzgü"> Sağ güzgü</label>
+            <label class="chk"><input type="checkbox" value="Çarx / təkər"> Çarx / təkər</label>
+            <label class="chk"><input type="checkbox" value="Mühərrik bölməsi"> Mühərrik bölməsi</label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">İkinci nəqliyyat (varsa)</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Nişan lövhəsi</label><input type="text" id="plate2" placeholder="10 BB 456"></div>
+            <div class="form-group"><label class="fl">Marka / Model</label><input type="text" id="car2" placeholder="Kia Sportage"></div>
+            <div class="form-group"><label class="fl">Sürücü adı</label><input type="text" id="drv2name" placeholder="Ad Soyad"></div>
+            <div class="form-group"><label class="fl">Sürücü telefonu</label><input type="text" id="drv2phone" placeholder="+994 55 XXX XX XX"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Şahid məlumatları</div>
+          <div class="grid2">
+            <div class="form-group"><label class="fl">Şahidin adı</label><input type="text" id="witName" placeholder="Ad Soyad"></div>
+            <div class="form-group"><label class="fl">Şahidin telefonu</label><input type="text" id="witPhone" placeholder="+994 XX XXX XX XX"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="form-group"><label class="fl">Əməkdaşın əlavə qeydləri</label><textarea id="agentNotes" placeholder="Sahəyə gəldikdə müşahidə etdiklərinizi yazın..."></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-back" onclick="goStep(2)">← Geri</button>
+          <button class="btn btn-success" onclick="generateReport()">✅ Hesabatı Tamamla</button>
+        </div>
+      </div>
+
+      <!-- PANEL 5 -->
+      <div class="panel" id="panel-4">
+        <div class="card" style="border-left:4px solid #2d7a2d;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <span style="font-size:28px">✅</span>
+            <div><strong style="font-size:16px;color:#2d7a2d;">Hesabat uğurla yaradıldı!</strong><br><span style="font-size:12px;color:#888;">Rəhbər tərəfindən status yeniləndikdə məlumatlandırılacaqsınız.</span></div>
+          </div>
+          <table class="summary-table" id="summaryTable"></table>
+        </div>
+        <div class="card">
+          <div class="sec-title">Export — digər sistemlərlə inteqrasiya</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="copyJSON()">📋 JSON Kopyala</button>
+            <button class="btn btn-success btn-sm" onclick="downloadJSON()">⬇️ JSON Yüklə</button>
+            <button class="btn btn-orange btn-sm" onclick="downloadCSV()">📊 CSV Yüklə</button>
+            <button class="btn btn-back btn-sm" onclick="window.print()">🖨️ Çap et</button>
+          </div>
+          <div class="json-box" id="jsonBox"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-back" onclick="goStep(3)">← Geri</button>
+          <button class="btn btn-danger" onclick="newReport()">🔄 Yeni hesabat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal" style="display:none">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕ Bağla</button>
+    <h3 id="modalTitle">Hesabat detalları</h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// --- STATE ---
-let curStep = 0;
-let severity = '';
-let photos = [];
-let mapInst = null;
-let mapMarker = null;
-let selLoc = null;
-let reportData = {};
-const reportId = 'AQH-' + Date.now().toString().slice(-6);
-document.getElementById('reportBadge').textContent = reportId;
- 
-// Set today defaults
-const now = new Date();
-document.getElementById('accidentDate').value = now.toISOString().split('T')[0];
-document.getElementById('accidentTime').value =
-  String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
- 
-// --- NAVIGATION ---
-function goStep(n) {
-  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===n));
-  document.querySelectorAll('.step').forEach((s,i) => {
-    s.classList.remove('active','done');
-    if(i < n) s.classList.add('done');
-    else if(i === n) s.classList.add('active');
-  });
-  curStep = n;
-  document.getElementById('progressFill').style.width = ((n+1)/5*100) + '%';
-  window.scrollTo(0,0);
-  if(n===2 && !mapInst) setTimeout(initMap, 100);
+// ============================================================
+// DATA LAYER
+// ============================================================
+const STATUSES = ['Yeni','Qiymətləndirmə','Tənzimləmə','Təsdiq prosesi','Ödənişə göndərildi','Tamamlandı','Rədd edildi'];
+const STATUS_CLASS = { 'Yeni':'s-new','Qiymətləndirmə':'s-assess','Tənzimləmə':'s-adjust','Təsdiq prosesi':'s-approve','Ödənişə göndərildi':'s-pay','Tamamlandı':'s-done','Rədd edildi':'s-reject' };
+
+function getUsers() {
+  const d = localStorage.getItem('ss_users');
+  if(d) return JSON.parse(d);
+  const def = [
+    {username:'admin',   password:btoa('admin123'),  fullname:'Sistem Admini', email:'admin@senaye.az',   role:'admin'},
+    {username:'rehber',  password:btoa('rehber123'), fullname:'Rəhbər Murad',  email:'rehber@senaye.az',  role:'manager'},
+    {username:'isci1',   password:btoa('isci123'),   fullname:'Əli Əliyev',    email:'eli@senaye.az',     role:'user'},
+    {username:'isci2',   password:btoa('isci456'),   fullname:'Leyla Hüseynova',email:'leyla@senaye.az',  role:'user'}
+  ];
+  localStorage.setItem('ss_users', JSON.stringify(def));
+  return def;
 }
- 
-function tryGoStep(n) { goStep(n); }
- 
-// --- SEVERITY ---
-function setSev(val, el) {
-  severity = val;
-  document.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('sev-low','sev-mid','sev-high'));
-  if(val==='Yüngül') el.classList.add('sev-low');
-  else if(val==='Orta') el.classList.add('sev-mid');
+function saveUsers(u) { localStorage.setItem('ss_users', JSON.stringify(u)); }
+function getReports() { const d=localStorage.getItem('ss_reports'); return d?JSON.parse(d):[]; }
+function saveReports(r) { localStorage.setItem('ss_reports', JSON.stringify(r)); }
+
+// ============================================================
+// AUTH
+// ============================================================
+let CU = null; // current user
+
+function doLogin() {
+  const uname = document.getElementById('loginUser').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const users = getUsers();
+  const found = users.find(u => u.username===uname && u.password===btoa(pass));
+  if(found) {
+    CU = found;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display   = 'block';
+    document.getElementById('userBadge').textContent = '👤 '+found.fullname;
+    document.getElementById('topSub').textContent = found.fullname + ' — ' + (found.role==='admin'?'Admin':found.role==='manager'?'Rəhbər':'Əməkdaş');
+    if(found.role==='manager'||found.role==='admin') document.getElementById('btnNavManager').style.display='inline-block';
+    if(found.role==='admin') document.getElementById('btnNavAdmin').style.display='inline-block';
+    initFormDefaults();
+    showView('report');
+  } else {
+    const err=document.getElementById('loginError');
+    err.style.display='block';
+    setTimeout(()=>err.style.display='none',3000);
+  }
+}
+
+function doLogout() {
+  CU=null;
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('appScreen').style.display='none';
+  document.getElementById('btnNavManager').style.display='none';
+  document.getElementById('btnNavAdmin').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+// ============================================================
+// VIEW NAV
+// ============================================================
+function showView(v) {
+  ['report','manager','admin'].forEach(x => {
+    document.getElementById(x+'View').classList.remove('active');
+    const b=document.getElementById('btnNav'+x.charAt(0).toUpperCase()+x.slice(1));
+    if(b) b.classList.remove('anav');
+  });
+  document.getElementById(v+'View').classList.add('active');
+  const b=document.getElementById('btnNav'+v.charAt(0).toUpperCase()+v.slice(1));
+  if(b) b.classList.add('anav');
+  if(v==='admin')   refreshAdmin();
+  if(v==='manager') refreshManager();
+}
+
+// ============================================================
+// MANAGER PANEL
+// ============================================================
+function refreshManager() {
+  const reports = getReports();
+  const stats = { total:reports.length, new:0, inprogress:0, done:0, rejected:0, totalAzn:0 };
+  reports.forEach(r => {
+    if(r.status==='Yeni') stats.new++;
+    else if(r.status==='Tamamlandı') stats.done++;
+    else if(r.status==='Rədd edildi') stats.rejected++;
+    else stats.inprogress++;
+    stats.totalAzn += (r.damage?.estimated_amount_azn||0);
+  });
+  document.getElementById('managerStats').innerHTML = `
+    <div class="stat-card"><div class="snum">${stats.total}</div><div class="slbl">Ümumi hesabat</div></div>
+    <div class="stat-card sc-yellow"><div class="snum">${stats.new}</div><div class="slbl">Yeni / gözləyir</div></div>
+    <div class="stat-card sc-blue2"><div class="snum">${stats.inprogress}</div><div class="slbl">İcrada olan</div></div>
+    <div class="stat-card sc-green"><div class="snum">${stats.done}</div><div class="slbl">Tamamlanan</div></div>
+    <div class="stat-card sc-red"><div class="snum">${stats.rejected}</div><div class="slbl">Rədd edilən</div></div>
+    <div class="stat-card"><div class="snum">${stats.totalAzn.toLocaleString()}</div><div class="slbl">Ümumi zərər (AZN)</div></div>
+  `;
+  renderManagerReports();
+}
+
+function renderManagerReports() {
+  const reports = getReports();
+  const fStatus = document.getElementById('filterStatus').value;
+  const fSev    = document.getElementById('filterSev').value;
+  const fSearch = document.getElementById('filterSearch').value.toLowerCase();
+
+  const filtered = reports.filter(r => {
+    if(fStatus && r.status!==fStatus) return false;
+    if(fSev && r.incident?.severity!==fSev) return false;
+    if(fSearch) {
+      const hay = ((r.report_id||'')+(r.agent?.name||'')+(r.vehicle_primary?.plate||'')+(r.driver?.name||'')).toLowerCase();
+      if(!hay.includes(fSearch)) return false;
+    }
+    return true;
+  });
+
+  const tbody = document.getElementById('managerReportsTbody');
+  const noEl  = document.getElementById('managerNoReports');
+
+  if(filtered.length===0){ tbody.innerHTML=''; noEl.style.display='block'; return; }
+  noEl.style.display='none';
+
+  tbody.innerHTML = filtered.map((r,i) => {
+    const realIdx = reports.indexOf(r);
+    const sevColor = r.incident?.severity==='Yüngül'?'#166534':r.incident?.severity==='Orta'?'#92400e':'#991b1b';
+    const sc = STATUS_CLASS[r.status]||'s-new';
+    return `<tr>
+      <td><strong>${r.report_id}</strong></td>
+      <td>${r.agent?.name||'—'}</td>
+      <td>${r.incident?.date||'—'}</td>
+      <td>${r.vehicle_primary?.plate||'—'}</td>
+      <td><span style="color:${sevColor};font-weight:700;">${r.incident?.severity||'—'}</span></td>
+      <td>${(r.damage?.estimated_amount_azn||0).toLocaleString()} AZN</td>
+      <td><span class="sbadge ${sc}">${r.status}</span></td>
+      <td>
+        <button class="btn-xs bxv" onclick="viewReportModal(${realIdx})">Bax</button>
+        <button class="btn-xs bxe" onclick="changeStatusModal(${realIdx})">Status dəyiş</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function changeStatusModal(idx) {
+  const r = getReports()[idx];
+  document.getElementById('modalTitle').textContent = '🔄 Status dəyiş — '+r.report_id;
+  const opts = STATUSES.map(s => `<option value="${s}" ${r.status===s?'selected':''}>${s}</option>`).join('');
+  document.getElementById('modalBody').innerHTML = `
+    <p style="font-size:13px;color:#555;margin-bottom:12px;">Hazırkı status: <span class="sbadge ${STATUS_CLASS[r.status]||'s-new'}">${r.status}</span></p>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="fl">Yeni status seçin</label>
+      <select id="newStatusSel">${opts}</select>
+    </div>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label class="fl">Qeyd (ixtiyari)</label>
+      <textarea id="statusNote" placeholder="Status dəyişikliyi haqqında qeyd..." style="min-height:60px;"></textarea>
+    </div>
+    <button class="btn btn-success btn-sm" onclick="applyStatus(${idx})">✅ Statusu Yenilə</button>
+    <div id="statusMsg" style="margin-top:8px;font-size:13px;"></div>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function applyStatus(idx) {
+  const reports = getReports();
+  const newSt = document.getElementById('newStatusSel').value;
+  const note  = document.getElementById('statusNote').value;
+  reports[idx].status = newSt;
+  if(!reports[idx].status_history) reports[idx].status_history = [];
+  reports[idx].status_history.push({ status:newSt, note:note, changed_by:CU.fullname, changed_at:new Date().toISOString() });
+  saveReports(reports);
+  document.getElementById('statusMsg').innerHTML = '<span style="color:#2d7a2d;">✅ Status yeniləndi!</span>';
+  setTimeout(()=>{ closeModal(); refreshManager(); refreshAdmin(); }, 800);
+}
+
+// ============================================================
+// ADMIN PANEL
+// ============================================================
+function refreshAdmin() {
+  const users   = getUsers();
+  const reports = getReports();
+  document.getElementById('adminStats').innerHTML = `
+    <div class="stat-card"><div class="snum">${users.length}</div><div class="slbl">Ümumi istifadəçi</div></div>
+    <div class="stat-card sc-yellow"><div class="snum">${users.filter(u=>u.role==='user').length}</div><div class="slbl">İşçi</div></div>
+    <div class="stat-card sc-blue2"><div class="snum">${users.filter(u=>u.role==='manager').length}</div><div class="slbl">Rəhbər</div></div>
+    <div class="stat-card sc-green"><div class="snum">${reports.length}</div><div class="slbl">Ümumi hesabat</div></div>
+  `;
+
+  document.getElementById('userTbody').innerHTML = users.map((u,i) => `
+    <tr>
+      <td>${u.fullname}</td>
+      <td><code>${u.username}</code></td>
+      <td>${u.email||'—'}</td>
+      <td><span class="role-badge role-${u.role}">${u.role==='admin'?'Admin':u.role==='manager'?'Rəhbər':'İşçi'}</span></td>
+      <td>
+        ${u.username!=='admin'?`<button class="btn-xs bxd" onclick="deleteUser(${i})">Sil</button>`:'<span style="color:#ccc;font-size:11px;">əsas admin</span>'}
+        <button class="btn-xs bxe" style="margin-left:3px;" onclick="editUserModal(${i})">Düzəlt</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const tbody = document.getElementById('adminReportsTbody');
+  if(reports.length===0){ tbody.innerHTML=''; document.getElementById('adminNoReports').style.display='block'; return; }
+  document.getElementById('adminNoReports').style.display='none';
+  tbody.innerHTML = reports.map((r,i) => {
+    const sc=STATUS_CLASS[r.status]||'s-new';
+    const sevColor=r.incident?.severity==='Yüngül'?'#166534':r.incident?.severity==='Orta'?'#92400e':'#991b1b';
+    return `<tr>
+      <td><strong>${r.report_id}</strong></td>
+      <td>${r.agent?.name||'—'}</td>
+      <td>${r.incident?.date||'—'}</td>
+      <td>${r.vehicle_primary?.plate||'—'}</td>
+      <td><span style="color:${sevColor};font-weight:700;">${r.incident?.severity||'—'}</span></td>
+      <td><span class="sbadge ${sc}">${r.status}</span></td>
+      <td>
+        <button class="btn-xs bxv" onclick="viewReportModal(${i})">Bax</button>
+        <button class="btn-xs bxe" onclick="changeStatusModal(${i})">Status</button>
+        <button class="btn-xs bxd" onclick="deleteReport(${i})">Sil</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function addUser() {
+  const full=document.getElementById('nuFull').value.trim();
+  const user=document.getElementById('nuUser').value.trim();
+  const pass=document.getElementById('nuPass').value;
+  const email=document.getElementById('nuEmail').value.trim();
+  const role=document.getElementById('nuRole').value;
+  const msg=document.getElementById('addUserMsg');
+  if(!full||!user||!pass){ msg.style.color='#c0392b'; msg.textContent='Ad, istifadəçi adı və şifrə mütləqdir!'; return; }
+  const users=getUsers();
+  if(users.find(u=>u.username===user)){ msg.style.color='#c0392b'; msg.textContent='Bu istifadəçi adı artıq var!'; return; }
+  users.push({username:user,password:btoa(pass),fullname:full,email,role});
+  saveUsers(users);
+  msg.style.color='#2d7a2d'; msg.textContent='✅ İstifadəçi əlavə edildi!';
+  document.getElementById('nuFull').value='';
+  document.getElementById('nuUser').value='';
+  document.getElementById('nuPass').value='';
+  document.getElementById('nuEmail').value='';
+  setTimeout(()=>msg.textContent='',3000);
+  refreshAdmin();
+}
+
+function deleteUser(i) {
+  if(!confirm('Bu istifadəçini silmək istəyirsiniz?')) return;
+  const users=getUsers(); users.splice(i,1); saveUsers(users); refreshAdmin();
+}
+
+function editUserModal(i) {
+  const users=getUsers(); const u=users[i];
+  document.getElementById('modalTitle').textContent='✏️ İstifadəçi düzəlt';
+  document.getElementById('modalBody').innerHTML=`
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="form-group"><label class="fl">Ad Soyad</label><input type="text" id="euFull" value="${u.fullname}"></div>
+      <div class="form-group"><label class="fl">E-poçt</label><input type="email" id="euEmail" value="${u.email||''}"></div>
+      <div class="form-group"><label class="fl">Yeni şifrə (boş buraxsanız dəyişməz)</label><input type="password" id="euPass" placeholder="yeni şifrə..."></div>
+      <div class="form-group"><label class="fl">Rol</label>
+        <select id="euRole">
+          <option value="user" ${u.role==='user'?'selected':''}>İşçi</option>
+          <option value="manager" ${u.role==='manager'?'selected':''}>Rəhbər</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>Admin</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveEditUser(${i})">💾 Yadda saxla</button>
+    <div id="editUserMsg" style="margin-top:8px;font-size:13px;"></div>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function saveEditUser(i) {
+  const users=getUsers();
+  users[i].fullname=document.getElementById('euFull').value;
+  users[i].email=document.getElementById('euEmail').value;
+  users[i].role=document.getElementById('euRole').value;
+  const np=document.getElementById('euPass').value;
+  if(np) users[i].password=btoa(np);
+  saveUsers(users);
+  document.getElementById('editUserMsg').innerHTML='<span style="color:#2d7a2d;">✅ Yeniləndi!</span>';
+  setTimeout(()=>{ closeModal(); refreshAdmin(); },800);
+}
+
+function deleteReport(i) {
+  if(!confirm('Bu hesabatı silmək istəyirsiniz?')) return;
+  const r=getReports(); r.splice(i,1); saveReports(r); refreshAdmin();
+}
+
+function viewReportModal(i) {
+  const r=getReports()[i];
+  const sc=STATUS_CLASS[r.status]||'s-new';
+  const hist=(r.status_history||[]).map(h=>`<tr><td>${h.status}</td><td>${h.changed_by}</td><td>${h.note||'—'}</td><td style="font-size:11px;color:#888">${h.changed_at?.substring(0,16).replace('T',' ')}</td></tr>`).join('');
+  document.getElementById('modalTitle').textContent='📄 '+r.report_id;
+  const rows=[
+    ['Status',`<span class="sbadge ${sc}">${r.status}</span>`],
+    ['Tarix / Saat',(r.incident?.date||'')+(r.incident?.time?' '+r.incident.time:'')],
+    ['Hadisə növü',r.incident?.type||'—'],
+    ['Şiddət',r.incident?.severity||'—'],
+    ['Nişan lövhəsi',r.vehicle_primary?.plate||'—'],
+    ['Model',r.vehicle_primary?.model||'—'],
+    ['Sürücü',r.driver?.name||'—'],
+    ['Sürücü tel.',r.driver?.phone||'—'],
+    ['Yer',r.location?.address?(r.location.address.substring(0,80)+'...'):'—'],
+    ['Zərər (AZN)',(r.damage?.estimated_amount_azn||0)+' AZN'],
+    ['Xəsarət',r.damage?.injury_status||'—'],
+    ['Zədəli hissələr',(r.vehicle_primary?.damaged_parts||[]).join(', ')||'—'],
+    ['Foto sayı',r.photos?.total_count||0],
+    ['Şahid',r.witness?.name||'—'],
+    ['Əməkdaş',r.agent?.name||'—'],
+    ['Polis protokolu',r.incident?.police_report_number||'—'],
+    ['Sığorta polisi',r.policy?.number||'—']
+  ];
+  document.getElementById('modalBody').innerHTML=`
+    <table class="summary-table">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+    ${hist?`<div style="margin-top:14px;"><strong style="font-size:12px;color:#888;text-transform:uppercase;">Status tarixi</strong>
+    <table class="tbl" style="margin-top:8px;font-size:12px;"><thead><tr><th>Status</th><th>Kim dəyişdi</th><th>Qeyd</th><th>Tarix</th></tr></thead><tbody>${hist}</tbody></table></div>`:''}
+    <details style="margin-top:12px;"><summary style="cursor:pointer;font-size:12px;color:#888;">JSON göstər</summary><div class="json-box">${JSON.stringify(r,null,2)}</div></details>
+  `;
+  document.getElementById('modal').style.display='flex';
+}
+
+function closeModal() { document.getElementById('modal').style.display='none'; }
+
+// ============================================================
+// FORM
+// ============================================================
+let curStep=0, severity='', photos=[], mapInst=null, mapMarker=null, selLoc=null, reportData={};
+
+function initFormDefaults() {
+  const now=new Date();
+  document.getElementById('accDate').value=now.toISOString().split('T')[0];
+  document.getElementById('accTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  window._rid='AQH-'+Date.now().toString().slice(-6);
+}
+
+function goStep(n) {
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  document.querySelectorAll('.step').forEach((s,i)=>{s.classList.remove('active','done');if(i<n)s.classList.add('done');else if(i===n)s.classList.add('active');});
+  curStep=n;
+  document.getElementById('progFill').style.width=((n+1)/5*100)+'%';
+  window.scrollTo(0,0);
+  if(n===2&&!mapInst) setTimeout(initMap,150);
+}
+function tryGoStep(n){ goStep(n); }
+
+function setSev(val,el){
+  severity=val;
+  document.querySelectorAll('.sev-btn').forEach(b=>b.classList.remove('sev-low','sev-mid','sev-high'));
+  if(val==='Yüngül')el.classList.add('sev-low');
+  else if(val==='Orta')el.classList.add('sev-mid');
   else el.classList.add('sev-high');
 }
- 
-// --- PHOTOS ---
-function handleFiles(e) {
-  Array.from(e.target.files).forEach(f => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      photos.push({ name: f.name, data: ev.target.result, size: f.size, type: 'Növü seçilməyib' });
-      renderPhotos();
-    };
-    reader.readAsDataURL(f);
+
+function handleFiles(e){
+  Array.from(e.target.files).forEach(f=>{
+    const r=new FileReader();
+    r.onload=ev=>{photos.push({name:f.name,data:ev.target.result,size:f.size,type:'Növü seçilməyib'});renderPhotos();};
+    r.readAsDataURL(f);
   });
-  e.target.value = '';
+  e.target.value='';
 }
- 
-function renderPhotos() {
-  const grid = document.getElementById('photoGrid');
-  grid.innerHTML = photos.map((p,i) => `
-    <div class="pthumb">
-      <img src="${p.data}" alt="${p.name}">
-      <button class="pdel" onclick="removePhoto(${i})">×</button>
-      <div class="plabel">${p.name.substring(0,14)}</div>
-    </div>
-    <div style="margin-bottom:8px;">
-      <select class="photo-type-select" onchange="setPhotoType(${i},this.value)">
-        <option>Növü seçilməyib</option>
-        <option>Ön zərər</option>
-        <option>Arxa zərər</option>
-        <option>Sol zərər</option>
-        <option>Sağ zərər</option>
-        <option>Nişan lövhəsi</option>
-        <option>Sürücülük vəsiqəsi</option>
-        <option>Ümumi baxış</option>
-        <option>Yol işarəsi</option>
-        <option>Digər</option>
-      </select>
-    </div>
+function renderPhotos(){
+  document.getElementById('photoGrid').innerHTML=photos.map((p,i)=>`
+    <div><div class="pthumb"><img src="${p.data}"><button class="pdel" onclick="removePhoto(${i})">×</button><div class="plbl">${p.name.substring(0,12)}</div></div>
+    <select class="ptype-sel" onchange="photos[${i}].type=this.value"><option>Növü seçilməyib</option><option>Ön zərər</option><option>Arxa zərər</option><option>Sol zərər</option><option>Sağ zərər</option><option>Nişan lövhəsi</option><option>Sürücülük vəsiqəsi</option><option>Ümumi baxış</option><option>Digər</option></select></div>
   `).join('');
-  document.getElementById('photoCount').textContent = photos.length > 0 ? photos.length + ' şəkil yüklənib' : '';
+  document.getElementById('photoCount').textContent=photos.length>0?photos.length+' şəkil yüklənib':'';
 }
- 
-function removePhoto(i) { photos.splice(i,1); renderPhotos(); }
-function setPhotoType(i, val) { photos[i].type = val; }
- 
-// --- MAP ---
-function initMap() {
-  mapInst = L.map('map').setView([40.4093, 49.8671], 12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap', maxZoom: 19
-  }).addTo(mapInst);
- 
-  mapInst.on('click', function(e) {
-    placeMarker(e.latlng.lat, e.latlng.lng);
-  });
+function removePhoto(i){photos.splice(i,1);renderPhotos();}
+
+function initMap(){
+  mapInst=L.map('map').setView([40.4093,49.8671],12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(mapInst);
+  mapInst.on('click',e=>placeMarker(e.latlng.lat,e.latlng.lng));
 }
- 
-function placeMarker(lat, lng) {
-  if(mapMarker) mapInst.removeLayer(mapMarker);
-  mapMarker = L.marker([lat,lng], {draggable:true}).addTo(mapInst);
+function placeMarker(lat,lng){
+  if(mapMarker)mapInst.removeLayer(mapMarker);
+  mapMarker=L.marker([lat,lng],{draggable:true}).addTo(mapInst);
   mapMarker.bindPopup('📍 Hadisə yeri').openPopup();
-  selLoc = { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
-  updateLocBox();
-  reverseGeocode(lat, lng);
-  mapMarker.on('dragend', function(ev) {
-    const p = ev.target.getLatLng();
-    selLoc = { lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6) };
-    updateLocBox();
-    reverseGeocode(p.lat, p.lng);
-  });
+  selLoc={lat:+lat.toFixed(6),lng:+lng.toFixed(6)};
+  updateLocBox();reverseGeocode(lat,lng);
+  mapMarker.on('dragend',ev=>{const p=ev.target.getLatLng();selLoc={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6)};updateLocBox();reverseGeocode(p.lat,p.lng);});
 }
- 
-function updateLocBox() {
-  document.getElementById('locBox').innerHTML =
-    '📍 <strong>Koordinatlar:</strong> ' + selLoc.lat + ', ' + selLoc.lng +
-    ' &nbsp;|&nbsp; <a href="https://www.google.com/maps?q=' + selLoc.lat + ',' + selLoc.lng +
-    '" target="_blank" style="color:#1a3a6b;">Google Maps-də aç ↗</a>';
+function updateLocBox(){
+  document.getElementById('locBox').innerHTML='📍 <strong>'+selLoc.lat+', '+selLoc.lng+'</strong> &nbsp;<a href="https://www.google.com/maps?q='+selLoc.lat+','+selLoc.lng+'" target="_blank" style="color:#1a3a6b;">Google Maps ↗</a>';
 }
- 
-function reverseGeocode(lat, lng) {
+function reverseGeocode(lat,lng){
   fetch('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lng+'&format=json')
     .then(r=>r.json()).then(d=>{
-      if(d.display_name) {
-        selLoc.address = d.display_name;
-        document.getElementById('manualAddr').value = d.display_name.substring(0,100);
-        document.getElementById('locBox').innerHTML =
-          '📍 <strong>' + d.display_name.substring(0,120) + '</strong><br>' +
-          '<small style="color:#555">' + selLoc.lat + ', ' + selLoc.lng + '</small>' +
-          ' &nbsp; <a href="https://www.google.com/maps?q=' + selLoc.lat + ',' + selLoc.lng +
-          '" target="_blank" style="color:#1a3a6b;font-size:12px;">Google Maps ↗</a>';
+      if(d.display_name){selLoc.address=d.display_name;document.getElementById('manAddr').value=d.display_name.substring(0,100);
+        document.getElementById('locBox').innerHTML='📍 <strong>'+d.display_name.substring(0,120)+'</strong><br><small style="color:#555">'+selLoc.lat+', '+selLoc.lng+'</small> &nbsp;<a href="https://www.google.com/maps?q='+selLoc.lat+','+selLoc.lng+'" target="_blank" style="color:#1a3a6b;font-size:12px;">Google Maps ↗</a>';
       }
     }).catch(()=>{});
 }
- 
-// --- CHECKLIST ---
-document.querySelectorAll('.chk').forEach(el => {
-  el.addEventListener('change', () => {
-    setTimeout(()=>{ el.classList.toggle('on', el.querySelector('input').checked); }, 0);
-  });
+
+document.querySelectorAll('.chk').forEach(el=>{
+  el.addEventListener('change',()=>setTimeout(()=>el.classList.toggle('on',el.querySelector('input').checked),0));
 });
- 
-function getCheckedParts() {
-  return Array.from(document.querySelectorAll('#partsCheck input:checked')).map(i=>i.value);
-}
- 
-// --- GENERATE REPORT ---
-function generateReport() {
-  reportData = {
-    report_id: reportId,
-    created_at: new Date().toISOString(),
-    status: 'tamamlandı',
-    agent: {
-      name: document.getElementById('agentName').value,
-      code: document.getElementById('agentCode').value,
-      company: document.getElementById('companyName').value,
-      phone: document.getElementById('agentPhone').value,
-      notes: document.getElementById('agentNotes').value
-    },
-    incident: {
-      date: document.getElementById('accidentDate').value,
-      time: document.getElementById('accidentTime').value,
-      type: document.getElementById('accidentType').value,
-      severity: severity || 'Göstərilməyib',
-      description: document.getElementById('description').value,
-      police_report_number: document.getElementById('policeReport').value
-    },
-    policy: {
-      number: document.getElementById('policyNumber').value
-    },
-    vehicle_primary: {
-      plate: document.getElementById('plate').value,
-      model: document.getElementById('carModel').value,
-      year: document.getElementById('carYear').value,
-      color: document.getElementById('carColor').value,
-      vin: document.getElementById('vinNum').value,
-      engine_cc: document.getElementById('engineVol').value,
-      damaged_parts: getCheckedParts(),
-      is_drivable: document.getElementById('drivable').value,
-      airbag_deployed: document.getElementById('airbag').value
-    },
-    vehicle_secondary: {
-      plate: document.getElementById('plate2').value,
-      model: document.getElementById('car2').value,
-      driver_name: document.getElementById('driver2').value,
-      driver_phone: document.getElementById('phone2').value
-    },
-    driver: {
-      name: document.getElementById('driverName').value,
-      phone: document.getElementById('driverPhone').value,
-      license_number: document.getElementById('licenseNum').value,
-      license_category: document.getElementById('licenseCat').value,
-      fin_code: document.getElementById('driverFin').value,
-      date_of_birth: document.getElementById('driverDob').value
-    },
-    location: selLoc ? {
-      latitude: selLoc.lat,
-      longitude: selLoc.lng,
-      address: selLoc.address || document.getElementById('manualAddr').value,
-      manual_address: document.getElementById('manualAddr').value,
-      landmark: document.getElementById('landmark').value,
-      road_type: document.getElementById('roadType').value,
-      lighting: document.getElementById('lighting').value,
-      weather: document.getElementById('weather').value,
-      road_surface: document.getElementById('roadSurface').value,
-      google_maps_url: 'https://www.google.com/maps?q=' + selLoc.lat + ',' + selLoc.lng,
-      osm_url: 'https://www.openstreetmap.org/?mlat=' + selLoc.lat + '&mlon=' + selLoc.lng
-    } : { note: 'Yer seçilməyib' },
-    damage: {
-      estimated_amount_azn: parseFloat(document.getElementById('damageAmt').value) || 0,
-      injury_status: document.getElementById('injuryStatus').value
-    },
-    witness: {
-      name: document.getElementById('witnessName').value,
-      phone: document.getElementById('witnessPhone').value,
-      fin_code: document.getElementById('witnessFin').value,
-      type: document.getElementById('witnessType').value
-    },
-    photos: {
-      total_count: photos.length,
-      files: photos.map(p=>({ name: p.name, type: p.type, size_bytes: p.size }))
-    },
-    meta: {
-      format_version: '2.0',
-      webhook_ready: true,
-      rest_api_compatible: true,
-      generated_by: 'Avto Qəza Hesabat Sistemi v2'
-    }
+function getCheckedParts(){ return Array.from(document.querySelectorAll('#partsCheck input:checked')).map(i=>i.value); }
+
+function generateReport(){
+  reportData={
+    report_id:window._rid||('AQH-'+Date.now().toString().slice(-6)),
+    created_at:new Date().toISOString(),
+    status:'Yeni',
+    status_history:[{status:'Yeni',changed_by:CU.fullname,note:'Hesabat yaradıldı',changed_at:new Date().toISOString()}],
+    agent:{name:CU.fullname,username:CU.username,notes:document.getElementById('agentNotes').value},
+    incident:{date:document.getElementById('accDate').value,time:document.getElementById('accTime').value,type:document.getElementById('accType').value,severity:severity||'Göstərilməyib',description:document.getElementById('descr').value,police_report_number:document.getElementById('policeRep').value},
+    policy:{number:document.getElementById('policyNum').value},
+    vehicle_primary:{plate:document.getElementById('plate').value,model:document.getElementById('carModel').value,year:document.getElementById('carYear').value,color:document.getElementById('carColor').value,vin:document.getElementById('vinNum').value,engine_cc:document.getElementById('engVol').value,damaged_parts:getCheckedParts(),is_drivable:document.getElementById('drivable').value,airbag_deployed:document.getElementById('airbag').value},
+    vehicle_secondary:{plate:document.getElementById('plate2').value,model:document.getElementById('car2').value,driver_name:document.getElementById('drv2name').value,driver_phone:document.getElementById('drv2phone').value},
+    driver:{name:document.getElementById('drvName').value,phone:document.getElementById('drvPhone').value,license_number:document.getElementById('licNum').value,license_category:document.getElementById('licCat').value,fin_code:document.getElementById('drvFin').value,date_of_birth:document.getElementById('drvDob').value},
+    location:selLoc?{latitude:selLoc.lat,longitude:selLoc.lng,address:selLoc.address||document.getElementById('manAddr').value,manual_address:document.getElementById('manAddr').value,landmark:document.getElementById('landmark').value,road_type:document.getElementById('roadType').value,weather:document.getElementById('weather').value,lighting:document.getElementById('lighting').value,road_surface:document.getElementById('roadSurf').value,google_maps_url:'https://www.google.com/maps?q='+selLoc.lat+','+selLoc.lng}:{note:'Yer seçilməyib'},
+    damage:{estimated_amount_azn:parseFloat(document.getElementById('damageAmt').value)||0,injury_status:document.getElementById('injStatus').value},
+    witness:{name:document.getElementById('witName').value,phone:document.getElementById('witPhone').value},
+    photos:{total_count:photos.length,files:photos.map(p=>({name:p.name,type:p.type,size_bytes:p.size}))},
+    meta:{format_version:'3.0',webhook_ready:true,rest_api_compatible:true}
   };
- 
+  const reps=getReports();reps.unshift(reportData);saveReports(reps);
   renderSummary();
-  document.getElementById('jsonBox').textContent = JSON.stringify(reportData, null, 2);
+  document.getElementById('jsonBox').textContent=JSON.stringify(reportData,null,2);
   goStep(4);
 }
- 
-function renderSummary() {
-  const d = reportData;
-  const sevColor = d.incident.severity==='Yüngül' ? '#166534' : d.incident.severity==='Orta' ? '#92400e' : '#991b1b';
-  const rows = [
-    ['Hesabat №', '<strong>' + d.report_id + '</strong>'],
-    ['Hadisə tarixi / saatı', d.incident.date + ' ' + d.incident.time],
-    ['Hadisə növü', d.incident.type || '—'],
-    ['Şiddət', '<span style="color:' + sevColor + ';font-weight:700">' + d.incident.severity + '</span>'],
-    ['Nəqliyyat', (d.vehicle_primary.model || '—') + ' — ' + (d.vehicle_primary.plate || '—')],
-    ['Sürücü', d.driver.name || '—'],
-    ['Polis protokolu', d.incident.police_report_number || '—'],
-    ['Sığorta polisi', d.policy.number || '—'],
-    ['Yer', d.location.address ? d.location.address.substring(0,60)+'...' : 'Seçilməyib'],
-    ['Hava / yol', (d.location.weather || '—') + ' / ' + (d.location.road_surface || '—')],
-    ['Təxmini zərər', d.damage.estimated_amount_azn + ' AZN'],
-    ['Xəsarət', d.damage.injury_status],
-    ['Airbag', d.vehicle_primary.airbag_deployed],
-    ['Hərəkət edə bilir?', d.vehicle_primary.is_drivable],
-    ['Zədəli hissələr', d.vehicle_primary.damaged_parts.length ? d.vehicle_primary.damaged_parts.join(', ') : '—'],
-    ['Foto sayı', d.photos.total_count + ' şəkil'],
-    ['Şahid', d.witness.name || '—'],
-    ['Əməkdaş', d.agent.name || '—']
+
+function renderSummary(){
+  const d=reportData;
+  const sevColor=d.incident.severity==='Yüngül'?'#166534':d.incident.severity==='Orta'?'#92400e':'#991b1b';
+  const rows=[
+    ['Hesabat №','<strong>'+d.report_id+'</strong>'],
+    ['Status','<span class="sbadge s-new">Yeni</span>'],
+    ['Tarix / Saat',d.incident.date+' '+d.incident.time],
+    ['Hadisə növü',d.incident.type||'—'],
+    ['Şiddət','<span style="color:'+sevColor+';font-weight:700;">'+d.incident.severity+'</span>'],
+    ['Nəqliyyat',(d.vehicle_primary.model||'—')+' — '+(d.vehicle_primary.plate||'—')],
+    ['Sürücü',d.driver.name||'—'],
+    ['Yer',d.location.address?(d.location.address.substring(0,60)+'...'):'Seçilməyib'],
+    ['Zərər (AZN)',d.damage.estimated_amount_azn+' AZN'],
+    ['Xəsarət',d.damage.injury_status],
+    ['Zədəli hissələr',d.vehicle_primary.damaged_parts.length?d.vehicle_primary.damaged_parts.join(', '):'—'],
+    ['Foto sayı',d.photos.total_count+' şəkil'],
+    ['Şahid',d.witness.name||'—'],
+    ['Əməkdaş',d.agent.name||'—']
   ];
-  document.getElementById('summaryTable').innerHTML = rows.map(r=>
-    '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'
-  ).join('');
+  document.getElementById('summaryTable').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
 }
- 
-function copyJSON() {
-  navigator.clipboard.writeText(JSON.stringify(reportData, null, 2))
-    .then(()=>alert('✅ JSON kopyalandı! İstənilən sistemə yapışdıra bilərsiniz.'))
-    .catch(()=>alert('Kopyalanmadı, brauzerdə icazə lazımdır.'));
+
+function copyJSON(){ navigator.clipboard.writeText(JSON.stringify(reportData,null,2)).then(()=>alert('✅ JSON kopyalandı!')).catch(()=>alert('Kopyalanmadı.')); }
+function downloadJSON(){
+  const b=new Blob([JSON.stringify(reportData,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=reportData.report_id+'.json';a.click();
 }
- 
-function downloadJSON() {
-  const blob = new Blob([JSON.stringify(reportData, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = reportId + '.json'; a.click();
-  URL.revokeObjectURL(url);
+function downloadCSV(){
+  const d=reportData;
+  const rows=[['Hesabat №',d.report_id],['Status',d.status],['Tarix',d.incident.date],['Saat',d.incident.time],['Növ',d.incident.type],['Şiddət',d.incident.severity],['Nişan',d.vehicle_primary.plate],['Model',d.vehicle_primary.model],['Sürücü',d.driver.name],['Tel.',d.driver.phone],['Enlik',d.location.latitude||''],['Uzunluq',d.location.longitude||''],['Ünvan',(d.location.address||'').replace(/,/g,' ')],['Hava',d.location.weather||''],['Zərər (AZN)',d.damage.estimated_amount_azn],['Xəsarət',d.damage.injury_status],['Foto',d.photos.total_count],['Şahid',d.witness.name],['Əməkdaş',d.agent.name]];
+  const csv=rows.map(r=>r.map(v=>'"'+v+'"').join(',')).join('\n');
+  const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=reportData.report_id+'.csv';a.click();
 }
- 
-function downloadCSV() {
-  const d = reportData;
-  const rows = [
-    ['Hesabat №', d.report_id],
-    ['Tarix', d.incident.date],
-    ['Saat', d.incident.time],
-    ['Növ', d.incident.type],
-    ['Şiddət', d.incident.severity],
-    ['Nişan lövhəsi', d.vehicle_primary.plate],
-    ['Model', d.vehicle_primary.model],
-    ['Sürücü', d.driver.name],
-    ['Sürücü tel.', d.driver.phone],
-    ['Sığorta polisi', d.policy.number],
-    ['Enlik', d.location.latitude || ''],
-    ['Uzunluq', d.location.longitude || ''],
-    ['Ünvan', (d.location.address||'').replace(/,/g,' ')],
-    ['Hava', d.location.weather || ''],
-    ['Zərər (AZN)', d.damage.estimated_amount_azn],
-    ['Xəsarət', d.damage.injury_status],
-    ['Foto sayı', d.photos.total_count],
-    ['Şahid', d.witness.name],
-    ['Əməkdaş', d.agent.name]
-  ];
-  const csv = rows.map(r => r.map(v=>`"${v}"`).join(',')).join('\n');
-  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = reportId + '.csv'; a.click();
-  URL.revokeObjectURL(url);
-}
- 
-function printReport() { window.print(); }
- 
-function newReport() {
-  if(confirm('Yeni hesabat başlamaq istəyirsiniz? Cari məlumatlar silinəcək.')) location.reload();
+
+function newReport(){
+  if(!confirm('Yeni hesabat başlamaq istəyirsiniz?')) return;
+  severity='';photos=[];selLoc=null;reportData={};
+  if(mapInst){mapInst.remove();mapInst=null;mapMarker=null;}
+  document.querySelectorAll('#reportView input[type=text],#reportView input[type=number],#reportView input[type=date],#reportView input[type=time],#reportView textarea').forEach(i=>i.value='');
+  document.querySelectorAll('.sev-btn').forEach(b=>b.classList.remove('sev-low','sev-mid','sev-high'));
+  document.querySelectorAll('.chk').forEach(c=>{c.querySelector('input').checked=false;c.classList.remove('on');});
+  document.getElementById('photoGrid').innerHTML='';
+  document.getElementById('photoCount').textContent='';
+  document.getElementById('locBox').textContent='📍 Xəritəyə klikləyin — ünvan avtomatik tapılacaq';
+  initFormDefaults();
+  goStep(0);
 }
 </script>
 </body>
