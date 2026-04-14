@@ -8,7 +8,7 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-height: 100vh; }
-
+ 
 /* LOGIN */
 #loginScreen { min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#0f2347,#1a3a6b,#2255a4); }
 .login-box { background:white; border-radius:14px; padding:40px 36px; width:100%; max-width:380px; box-shadow:0 8px 40px rgba(0,0,0,0.3); }
@@ -23,7 +23,7 @@ body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-hei
 .login-error { background:#fee2e2; color:#991b1b; border-radius:7px; padding:9px 12px; font-size:13px; margin-bottom:12px; display:none; text-align:center; }
 .demo-hint { background:#eef3fb; border-radius:8px; padding:12px; margin-top:16px; font-size:12px; color:#444; }
 .demo-hint strong { color:#1a3a6b; }
-
+ 
 /* TOP BAR */
 #appScreen { display:none; }
 .top-bar { background:#1a3a6b; color:white; padding:11px 18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -35,16 +35,16 @@ body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-hei
 .nav-btn:hover, .nav-btn.anav { background:rgba(255,255,255,0.28); }
 .logout-btn { background:rgba(200,40,40,0.3); border:none; color:white; padding:7px 13px; border-radius:6px; font-size:12px; cursor:pointer; font-weight:700; }
 .logout-btn:hover { background:rgba(200,40,40,0.55); }
-
+ 
 /* VIEWS */
 .view { display:none; }
 .view.active { display:block; }
 .container { max-width:960px; margin:0 auto; padding:20px 16px 50px; }
-
+ 
 /* CARDS */
 .card { background:white; border-radius:10px; padding:20px; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
 .sec-title { font-size:11px; font-weight:700; color:#888; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #f0f0f0; }
-
+ 
 /* STAT CARDS */
 .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:20px; }
 .stat-card { background:white; border-radius:10px; padding:16px 18px; box-shadow:0 1px 4px rgba(0,0,0,0.08); border-left:4px solid #1a3a6b; }
@@ -58,7 +58,7 @@ body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-hei
 .stat-card.sc-red .snum { color:#c0392b; }
 .stat-card.sc-blue2 { border-left-color:#7c3aed; }
 .stat-card.sc-blue2 .snum { color:#7c3aed; }
-
+ 
 /* STATUS BADGES */
 .sbadge { display:inline-block; font-size:11px; padding:3px 10px; border-radius:20px; font-weight:700; white-space:nowrap; }
 .s-new     { background:#dbeafe; color:#1e40af; }
@@ -68,14 +68,14 @@ body { font-family: Arial, sans-serif; background: #f0f2f5; color: #222; min-hei
 .s-pay     { background:#dcfce7; color:#14532d; }
 .s-reject  { background:#fee2e2; color:#991b1b; }
 .s-done    { background:#f0fdf4; color:#166534; border:1px solid #bbf7d0; }
-
+ 
 /* TABLES */
 .tbl { width:100%; border-collapse:collapse; font-size:13px; }
 .tbl th { text-align:left; padding:9px 10px; background:#f5f7fa; color:#555; font-weight:700; border-bottom:2px solid #eee; white-space:nowrap; }
 .tbl td { padding:9px 10px; border-bottom:1px solid #f0f0f0; vertical-align:middle; }
 .tbl tr:last-child td { border-bottom:none; }
 .tbl tr:hover td { background:#fafbff; }
-
+ 
 /* FORMS */
 .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
@@ -89,7 +89,7 @@ input[type=text],input[type=date],input[type=time],input[type=number],input[type
 }
 input:focus,select:focus,textarea:focus { outline:none; border-color:#1a3a6b; background:white; }
 textarea { resize:vertical; min-height:80px; }
-
+ 
 /* BUTTONS */
 .btn { padding:9px 18px; border-radius:7px; font-size:13px; cursor:pointer; font-family:Arial,sans-serif; font-weight:700; border:none; transition:all 0.15s; }
 .btn-primary { background:#1a3a6b; color:white; }
@@ -105,9 +105,9 @@ textarea { resize:vertical; min-height:80px; }
 .bxv { background:#dbeafe; color:#1e40af; }
 .bxd { background:#fee2e2; color:#991b1b; margin-left:3px; }
 .bxe { background:#fef3c7; color:#92400e; margin-left:3px; }
-
+ 
 .actions { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
-
+ 
 /* STEPS */
 .steps { display:flex; background:white; border-radius:10px; overflow:hidden; margin-bottom:16px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
 .step { flex:1; padding:10px 4px; text-align:center; font-size:11px; color:#888; border-right:1px solid #eee; cursor:pointer; }
@@ -121,14 +121,14 @@ textarea { resize:vertical; min-height:80px; }
 .prog-fill { height:100%; background:#1a3a6b; border-radius:2px; transition:width 0.4s; }
 .panel { display:none; }
 .panel.active { display:block; }
-
+ 
 /* SEVERİTY */
 .sev-row { display:flex; gap:8px; }
 .sev-btn { flex:1; padding:9px; border:1.5px solid #ddd; border-radius:7px; font-size:13px; cursor:pointer; text-align:center; background:#fafafa; color:#666; font-weight:600; }
 .sev-low { background:#f0faf0; color:#2d7a2d; border-color:#2d7a2d; }
 .sev-mid { background:#fff8ec; color:#b35a00; border-color:#e07800; }
 .sev-high { background:#fff0f0; color:#c0392b; border-color:#c0392b; }
-
+ 
 /* UPLOAD */
 .upload-zone { border:2px dashed #ccc; border-radius:10px; padding:26px 20px; text-align:center; cursor:pointer; background:#fafafa; margin-bottom:12px; }
 .upload-zone:hover { border-color:#1a3a6b; background:#eef3fb; }
@@ -139,17 +139,17 @@ textarea { resize:vertical; min-height:80px; }
 .pthumb .pdel { position:absolute; top:4px; right:4px; width:22px; height:22px; background:rgba(0,0,0,0.6); color:white; border:none; border-radius:50%; cursor:pointer; font-size:14px; line-height:22px; text-align:center; }
 .pthumb .plbl { position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,0.55); color:white; font-size:10px; padding:3px 5px; }
 .ptype-sel { width:100%; font-size:11px; padding:4px 6px; margin-top:4px; }
-
+ 
 /* MAP */
 #map { height:300px; border-radius:8px; border:1px solid #ddd; }
 .loc-box { background:#eef3fb; border:1px solid #b8ccee; border-radius:7px; padding:10px 12px; font-size:13px; margin-top:8px; color:#1a3a6b; line-height:1.5; }
-
+ 
 /* CHECKLIST */
 .checklist { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
 .chk { display:flex; align-items:center; gap:8px; font-size:13px; padding:8px 10px; border:1px solid #eee; border-radius:7px; cursor:pointer; background:#fafafa; }
 .chk input { width:16px; height:16px; accent-color:#1a3a6b; }
 .chk.on { background:#f0faf0; border-color:#2d7a2d; color:#2d7a2d; }
-
+ 
 /* MISC */
 .tag { display:inline-block; font-size:11px; padding:2px 9px; border-radius:20px; margin:2px; font-weight:600; }
 .tag-blue { background:#dbeafe; color:#1e40af; }
@@ -162,25 +162,25 @@ textarea { resize:vertical; min-height:80px; }
 .summary-table td:first-child { color:#888; width:42%; }
 .summary-table td:last-child { font-weight:600; }
 .json-box { background:#1e2530; color:#a8d8a8; border-radius:8px; padding:14px; font-family:monospace; font-size:11px; line-height:1.6; white-space:pre-wrap; max-height:260px; overflow-y:auto; margin-top:10px; }
-
+ 
 /* MODAL */
 .modal-bg { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; }
 .modal-box { background:white; border-radius:12px; padding:24px; max-width:720px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:0 10px 50px rgba(0,0,0,0.3); }
 .modal-box h3 { font-size:16px; color:#1a3a6b; margin-bottom:14px; }
 .modal-close { float:right; background:#eee; border:none; border-radius:6px; padding:4px 12px; cursor:pointer; font-size:13px; font-weight:700; }
-
+ 
 .role-badge { display:inline-block; font-size:11px; padding:2px 9px; border-radius:20px; font-weight:700; }
 .role-admin { background:#fee2e2; color:#991b1b; }
 .role-manager { background:#ede9fe; color:#5b21b6; }
 .role-user { background:#dcfce7; color:#166534; }
-
+ 
 .filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
 .filter-bar select, .filter-bar input { padding:7px 10px; border:1px solid #ddd; border-radius:7px; font-size:13px; background:#fafafa; }
 .filter-bar label { font-size:13px; color:#555; font-weight:600; }
 </style>
 </head>
 <body>
-
+ 
 <!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
@@ -203,7 +203,7 @@ textarea { resize:vertical; min-height:80px; }
     </div>
   </div>
 </div>
-
+ 
 <!-- APP -->
 <div id="appScreen">
   <div class="top-bar">
@@ -219,14 +219,14 @@ textarea { resize:vertical; min-height:80px; }
       <button class="logout-btn" onclick="doLogout()">Çıxış</button>
     </div>
   </div>
-
+ 
   <!-- ========== MANAGER VIEW ========== -->
   <div class="view" id="managerView">
     <div class="container">
       <h2 style="font-size:18px;font-weight:700;color:#1a3a6b;margin-bottom:16px;">📊 Rəhbər Paneli</h2>
-
+ 
       <div class="stat-grid" id="managerStats"></div>
-
+ 
       <div class="card">
         <div class="sec-title">Bütün hesabatlar — filtr və status</div>
         <div class="filter-bar">
@@ -265,14 +265,14 @@ textarea { resize:vertical; min-height:80px; }
       </div>
     </div>
   </div>
-
+ 
   <!-- ========== ADMIN VIEW ========== -->
   <div class="view" id="adminView">
     <div class="container">
       <h2 style="font-size:18px;font-weight:700;color:#1a3a6b;margin-bottom:16px;">⚙️ Admin İdarəetmə Paneli</h2>
-
+ 
       <div class="stat-grid" id="adminStats"></div>
-
+ 
       <!-- İşçi əlavə et -->
       <div class="card">
         <div class="sec-title">Yeni istifadəçi əlavə et</div>
@@ -294,7 +294,7 @@ textarea { resize:vertical; min-height:80px; }
         <button class="btn btn-success btn-sm" onclick="addUser()">+ İstifadəçi əlavə et</button>
         <div id="addUserMsg" style="font-size:13px;margin-top:8px;"></div>
       </div>
-
+ 
       <!-- İstifadəçi siyahısı -->
       <div class="card">
         <div class="sec-title">İstifadəçi siyahısı</div>
@@ -305,7 +305,7 @@ textarea { resize:vertical; min-height:80px; }
           </table>
         </div>
       </div>
-
+ 
       <!-- Bütün hesabatlar admin -->
       <div class="card">
         <div class="sec-title">Bütün hesabatlar (admin)</div>
@@ -319,7 +319,7 @@ textarea { resize:vertical; min-height:80px; }
       </div>
     </div>
   </div>
-
+ 
   <!-- ========== REPORT VIEW ========== -->
   <div class="view active" id="reportView">
     <div class="container">
@@ -331,7 +331,7 @@ textarea { resize:vertical; min-height:80px; }
         <div class="step" onclick="tryGoStep(3)"><span class="snum">4</span>Zərər</div>
         <div class="step" onclick="tryGoStep(4)"><span class="snum">5</span>Tamamla</div>
       </div>
-
+ 
       <!-- PANEL 1 -->
       <div class="panel active" id="panel-0">
         <div class="card">
@@ -363,7 +363,7 @@ textarea { resize:vertical; min-height:80px; }
             <div class="form-group"><label class="fl">Qısa təsvir</label><textarea id="descr" placeholder="Hadisənin necə baş verdiyini izah edin..."></textarea></div>
           </div>
         </div>
-
+ 
         <div class="card">
           <div class="sec-title">Nəqliyyat vasitəsi</div>
           <div class="grid2">
@@ -375,7 +375,7 @@ textarea { resize:vertical; min-height:80px; }
             <div class="form-group"><label class="fl">Mühərrik (sm³)</label><input type="number" id="engVol" placeholder="1600"></div>
           </div>
         </div>
-
+ 
         <div class="card">
           <div class="sec-title">Sürücü məlumatları</div>
           <div class="grid2">
@@ -393,7 +393,7 @@ textarea { resize:vertical; min-height:80px; }
           <button class="btn btn-primary" onclick="goStep(1)">Növbəti: Foto →</button>
         </div>
       </div>
-
+ 
       <!-- PANEL 2 -->
       <div class="panel" id="panel-1">
         <div class="card">
@@ -419,7 +419,7 @@ textarea { resize:vertical; min-height:80px; }
           <button class="btn btn-primary" onclick="goStep(2)">Növbəti: Xəritə →</button>
         </div>
       </div>
-
+ 
       <!-- PANEL 3 -->
       <div class="panel" id="panel-2">
         <div class="card">
@@ -452,7 +452,7 @@ textarea { resize:vertical; min-height:80px; }
           <button class="btn btn-primary" onclick="goStep(3)">Növbəti: Zərər →</button>
         </div>
       </div>
-
+ 
       <!-- PANEL 4 -->
       <div class="panel" id="panel-3">
         <div class="card">
@@ -515,7 +515,7 @@ textarea { resize:vertical; min-height:80px; }
           <button class="btn btn-success" onclick="generateReport()">✅ Hesabatı Tamamla</button>
         </div>
       </div>
-
+ 
       <!-- PANEL 5 -->
       <div class="panel" id="panel-4">
         <div class="card" style="border-left:4px solid #2d7a2d;">
@@ -543,7 +543,7 @@ textarea { resize:vertical; min-height:80px; }
     </div>
   </div>
 </div>
-
+ 
 <!-- MODAL -->
 <div class="modal-bg" id="modal" style="display:none">
   <div class="modal-box">
@@ -552,7 +552,7 @@ textarea { resize:vertical; min-height:80px; }
     <div id="modalBody"></div>
   </div>
 </div>
-
+ 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 // ============================================================
@@ -560,7 +560,7 @@ textarea { resize:vertical; min-height:80px; }
 // ============================================================
 const STATUSES = ['Yeni','Qiymətləndirmə','Tənzimləmə','Təsdiq prosesi','Ödənişə göndərildi','Tamamlandı','Rədd edildi'];
 const STATUS_CLASS = { 'Yeni':'s-new','Qiymətləndirmə':'s-assess','Tənzimləmə':'s-adjust','Təsdiq prosesi':'s-approve','Ödənişə göndərildi':'s-pay','Tamamlandı':'s-done','Rədd edildi':'s-reject' };
-
+ 
 function getUsers() {
   const d = localStorage.getItem('ss_users');
   if(d) return JSON.parse(d);
@@ -576,12 +576,12 @@ function getUsers() {
 function saveUsers(u) { localStorage.setItem('ss_users', JSON.stringify(u)); }
 function getReports() { const d=localStorage.getItem('ss_reports'); return d?JSON.parse(d):[]; }
 function saveReports(r) { localStorage.setItem('ss_reports', JSON.stringify(r)); }
-
+ 
 // ============================================================
 // AUTH
 // ============================================================
 let CU = null; // current user
-
+ 
 function doLogin() {
   const uname = document.getElementById('loginUser').value.trim();
   const pass  = document.getElementById('loginPass').value;
@@ -603,7 +603,7 @@ function doLogin() {
     setTimeout(()=>err.style.display='none',3000);
   }
 }
-
+ 
 function doLogout() {
   CU=null;
   document.getElementById('loginScreen').style.display='flex';
@@ -613,7 +613,7 @@ function doLogout() {
   document.getElementById('loginUser').value='';
   document.getElementById('loginPass').value='';
 }
-
+ 
 // ============================================================
 // VIEW NAV
 // ============================================================
@@ -629,7 +629,7 @@ function showView(v) {
   if(v==='admin')   refreshAdmin();
   if(v==='manager') refreshManager();
 }
-
+ 
 // ============================================================
 // MANAGER PANEL
 // ============================================================
@@ -653,13 +653,13 @@ function refreshManager() {
   `;
   renderManagerReports();
 }
-
+ 
 function renderManagerReports() {
   const reports = getReports();
   const fStatus = document.getElementById('filterStatus').value;
   const fSev    = document.getElementById('filterSev').value;
   const fSearch = document.getElementById('filterSearch').value.toLowerCase();
-
+ 
   const filtered = reports.filter(r => {
     if(fStatus && r.status!==fStatus) return false;
     if(fSev && r.incident?.severity!==fSev) return false;
@@ -669,13 +669,13 @@ function renderManagerReports() {
     }
     return true;
   });
-
+ 
   const tbody = document.getElementById('managerReportsTbody');
   const noEl  = document.getElementById('managerNoReports');
-
+ 
   if(filtered.length===0){ tbody.innerHTML=''; noEl.style.display='block'; return; }
   noEl.style.display='none';
-
+ 
   tbody.innerHTML = filtered.map((r,i) => {
     const realIdx = reports.indexOf(r);
     const sevColor = r.incident?.severity==='Yüngül'?'#166534':r.incident?.severity==='Orta'?'#92400e':'#991b1b';
@@ -695,7 +695,7 @@ function renderManagerReports() {
     </tr>`;
   }).join('');
 }
-
+ 
 function changeStatusModal(idx) {
   const r = getReports()[idx];
   document.getElementById('modalTitle').textContent = '🔄 Status dəyiş — '+r.report_id;
@@ -715,7 +715,7 @@ function changeStatusModal(idx) {
   `;
   document.getElementById('modal').style.display='flex';
 }
-
+ 
 function applyStatus(idx) {
   const reports = getReports();
   const newSt = document.getElementById('newStatusSel').value;
@@ -727,7 +727,7 @@ function applyStatus(idx) {
   document.getElementById('statusMsg').innerHTML = '<span style="color:#2d7a2d;">✅ Status yeniləndi!</span>';
   setTimeout(()=>{ closeModal(); refreshManager(); refreshAdmin(); }, 800);
 }
-
+ 
 // ============================================================
 // ADMIN PANEL
 // ============================================================
@@ -740,7 +740,7 @@ function refreshAdmin() {
     <div class="stat-card sc-blue2"><div class="snum">${users.filter(u=>u.role==='manager').length}</div><div class="slbl">Rəhbər</div></div>
     <div class="stat-card sc-green"><div class="snum">${reports.length}</div><div class="slbl">Ümumi hesabat</div></div>
   `;
-
+ 
   document.getElementById('userTbody').innerHTML = users.map((u,i) => `
     <tr>
       <td>${u.fullname}</td>
@@ -753,7 +753,7 @@ function refreshAdmin() {
       </td>
     </tr>
   `).join('');
-
+ 
   const tbody = document.getElementById('adminReportsTbody');
   if(reports.length===0){ tbody.innerHTML=''; document.getElementById('adminNoReports').style.display='block'; return; }
   document.getElementById('adminNoReports').style.display='none';
@@ -775,7 +775,7 @@ function refreshAdmin() {
     </tr>`;
   }).join('');
 }
-
+ 
 function addUser() {
   const full=document.getElementById('nuFull').value.trim();
   const user=document.getElementById('nuUser').value.trim();
@@ -796,12 +796,12 @@ function addUser() {
   setTimeout(()=>msg.textContent='',3000);
   refreshAdmin();
 }
-
+ 
 function deleteUser(i) {
   if(!confirm('Bu istifadəçini silmək istəyirsiniz?')) return;
   const users=getUsers(); users.splice(i,1); saveUsers(users); refreshAdmin();
 }
-
+ 
 function editUserModal(i) {
   const users=getUsers(); const u=users[i];
   document.getElementById('modalTitle').textContent='✏️ İstifadəçi düzəlt';
@@ -823,7 +823,7 @@ function editUserModal(i) {
   `;
   document.getElementById('modal').style.display='flex';
 }
-
+ 
 function saveEditUser(i) {
   const users=getUsers();
   users[i].fullname=document.getElementById('euFull').value;
@@ -835,12 +835,12 @@ function saveEditUser(i) {
   document.getElementById('editUserMsg').innerHTML='<span style="color:#2d7a2d;">✅ Yeniləndi!</span>';
   setTimeout(()=>{ closeModal(); refreshAdmin(); },800);
 }
-
+ 
 function deleteReport(i) {
   if(!confirm('Bu hesabatı silmək istəyirsiniz?')) return;
   const r=getReports(); r.splice(i,1); saveReports(r); refreshAdmin();
 }
-
+ 
 function viewReportModal(i) {
   const r=getReports()[i];
   const sc=STATUS_CLASS[r.status]||'s-new';
@@ -873,21 +873,21 @@ function viewReportModal(i) {
   `;
   document.getElementById('modal').style.display='flex';
 }
-
+ 
 function closeModal() { document.getElementById('modal').style.display='none'; }
-
+ 
 // ============================================================
 // FORM
 // ============================================================
 let curStep=0, severity='', photos=[], mapInst=null, mapMarker=null, selLoc=null, reportData={};
-
+ 
 function initFormDefaults() {
   const now=new Date();
   document.getElementById('accDate').value=now.toISOString().split('T')[0];
   document.getElementById('accTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   window._rid='AQH-'+Date.now().toString().slice(-6);
 }
-
+ 
 function goStep(n) {
   document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
   document.querySelectorAll('.step').forEach((s,i)=>{s.classList.remove('active','done');if(i<n)s.classList.add('done');else if(i===n)s.classList.add('active');});
@@ -897,7 +897,7 @@ function goStep(n) {
   if(n===2&&!mapInst) setTimeout(initMap,150);
 }
 function tryGoStep(n){ goStep(n); }
-
+ 
 function setSev(val,el){
   severity=val;
   document.querySelectorAll('.sev-btn').forEach(b=>b.classList.remove('sev-low','sev-mid','sev-high'));
@@ -905,7 +905,7 @@ function setSev(val,el){
   else if(val==='Orta')el.classList.add('sev-mid');
   else el.classList.add('sev-high');
 }
-
+ 
 function handleFiles(e){
   Array.from(e.target.files).forEach(f=>{
     const r=new FileReader();
@@ -922,7 +922,7 @@ function renderPhotos(){
   document.getElementById('photoCount').textContent=photos.length>0?photos.length+' şəkil yüklənib':'';
 }
 function removePhoto(i){photos.splice(i,1);renderPhotos();}
-
+ 
 function initMap(){
   mapInst=L.map('map').setView([40.4093,49.8671],12);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(mapInst);
@@ -947,12 +947,12 @@ function reverseGeocode(lat,lng){
       }
     }).catch(()=>{});
 }
-
+ 
 document.querySelectorAll('.chk').forEach(el=>{
   el.addEventListener('change',()=>setTimeout(()=>el.classList.toggle('on',el.querySelector('input').checked),0));
 });
 function getCheckedParts(){ return Array.from(document.querySelectorAll('#partsCheck input:checked')).map(i=>i.value); }
-
+ 
 function generateReport(){
   reportData={
     report_id:window._rid||('AQH-'+Date.now().toString().slice(-6)),
@@ -976,7 +976,7 @@ function generateReport(){
   document.getElementById('jsonBox').textContent=JSON.stringify(reportData,null,2);
   goStep(4);
 }
-
+ 
 function renderSummary(){
   const d=reportData;
   const sevColor=d.incident.severity==='Yüngül'?'#166534':d.incident.severity==='Orta'?'#92400e':'#991b1b';
@@ -998,7 +998,7 @@ function renderSummary(){
   ];
   document.getElementById('summaryTable').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
 }
-
+ 
 function copyJSON(){ navigator.clipboard.writeText(JSON.stringify(reportData,null,2)).then(()=>alert('✅ JSON kopyalandı!')).catch(()=>alert('Kopyalanmadı.')); }
 function downloadJSON(){
   const b=new Blob([JSON.stringify(reportData,null,2)],{type:'application/json'});
@@ -1011,7 +1011,7 @@ function downloadCSV(){
   const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=reportData.report_id+'.csv';a.click();
 }
-
+ 
 function newReport(){
   if(!confirm('Yeni hesabat başlamaq istəyirsiniz?')) return;
   severity='';photos=[];selLoc=null;reportData={};
